@@ -1,0 +1,12 @@
+import json,html
+from pathlib import Path
+repos=json.loads(Path('repos.json').read_text(encoding='utf-8-sig'))
+esc=html.escape
+known={'lannpya-ai':'Delivery workflows for Myanmar merchants and couriers.','menu-maker':'Menu creation and management application.','sce-release-management':'Automated versioning, testing, changelogs, and GitHub releases.','conveyor_edge_ai':'Camera-based defect detection and monitoring.','colladraw':'Distributed collaborative whiteboard and Draw & Guess game.','rescura-sync':'Humanitarian logistics and disaster dispatch project.'}
+rows=[]
+for i,r in enumerate(repos):
+ name=r['name'];lang=r['language'] or 'Other';desc=known.get(name) or r['description'] or 'Explore the source and project files on GitHub.'
+ rows.append(f'<a class="repo-row" data-search="{esc((name+" "+lang+" "+desc).lower())}" data-language="{esc(lang)}" href="{esc(r["html_url"])}" target="_blank" rel="noopener noreferrer"><span class="repo-index">{i+1:02}</span><div><h3>{esc(name)}</h3><p>{esc(desc)}</p></div><span class="repo-lang">{esc(lang)}'+(' · Fork' if r['fork'] else '')+'</span><span class="repo-arrow">↗</span></a>')
+options=''.join(f'<option>{esc(x)}</option>' for x in sorted({r['language'] or 'Other' for r in repos}))
+section='<section class="repo-archive wrap" id="repositories"><p class="eyebrow">THE COMPLETE PUBLIC COLLECTION</p><div class="archive-heading"><h2>Beyond the <em>highlights.</em></h2><span>13 repositories / 12 original · 1 fork</span></div><div class="archive-controls"><label>Find a repository<input id="repo-search" type="search" placeholder="Search projects or technologies…"></label><label>Language<select id="repo-language"><option value="">All languages</option>'+options+'</select></label></div><p id="repo-count" role="status">Showing all 13 public repositories</p><div class="repo-list">'+''.join(rows)+'</div><p id="repo-empty" hidden>No repositories match. Try another search or language.</p><p class="archive-note">Public GitHub collection, checked November 9, 2026. Forks are labeled.</p></section>'
+p=Path('dist/index.html');s=p.read_text(encoding='utf-8');s=s.replace('<section class="about wrap"',section+'\n<section class="about wrap"');s=s.replace('<link rel="stylesheet" href="showcase.css">','<link rel="stylesheet" href="showcase.css"><link rel="stylesheet" href="archive.css">');s=s.replace('</body>','<script src="archive.js"></script></body>');p.write_text(s,encoding='utf-8')
