@@ -18,11 +18,72 @@
  files:'<path d="M35 35V20H90L103 35H165V115H35Z" opacity=".45"/><path d="M22 52V37H77L90 52H152V128H22Z" fill="currentColor" opacity=".1"/><path d="M22 52V37H77L90 52H152V128H22Z"/><path d="M65 88L83 70L101 88M83 70V111M55 111H111"/>',
  };
  nodes.forEach((node,i)=>node.querySelector('.node-art').innerHTML=wrap(artwork[data[i].art]));
- let selected=0, rotation=0;
- function layout(){const mobile=window.innerWidth<=700;const rx=mobile?Math.min(stage.clientWidth*.38,195):stage.clientWidth*.415;const ry=mobile?158:stage.clientHeight*.405;stage.style.setProperty('--rx',rx+'px');stage.style.setProperty('--ry',ry+'px');nodes.forEach((node,i)=>{const angle=(i*360/data.length+rotation+90)*Math.PI/180;node.style.transform=`translate(${Math.cos(angle)*rx}px,${Math.sin(angle)*ry}px)`;});}
- function select(index){const next=(index+data.length)%data.length;let delta=next-selected;if(delta>data.length/2)delta-=data.length;if(delta<-data.length/2)delta+=data.length;rotation-=delta*360/data.length;selected=next;const p=data[selected];nodes.forEach((node,i)=>node.setAttribute('aria-pressed',String(i===selected)));card.style.setProperty('--planet-color',p.color);document.getElementById('planet-category').textContent=p.category.toUpperCase();document.getElementById('planet-number').textContent=String(selected+1).padStart(2,'0')+' / '+data.length;document.getElementById('planet-visual').innerHTML=wrap(artwork[p.art]);document.getElementById('planet-title').textContent=p.title;document.getElementById('planet-description').textContent=p.description;document.getElementById('planet-language').textContent=p.language+(p.fork?' · Fork':'');document.getElementById('planet-source').href=p.url;document.getElementById('planet-note').textContent=p.note;document.getElementById('orbit-status').textContent=String(selected+1).padStart(2,'0')+' / '+data.length+' · '+p.title;document.getElementById('orbit-select').value=String(selected);card.classList.remove('switching');void card.offsetWidth;card.classList.add('switching');layout();}
+ const motion=window.matchMedia('(prefers-reduced-motion: reduce)');
+ const content=document.createElement('div');content.className='focus-content';
+ [...card.children].forEach(child=>content.append(child));card.append(content);
+ let selected=0,rotation=0,target=0,velocity=0,frame=0,last=0,rx=0,ry=0,initialized=false;
+ let ghost=null,transitions=[];
+ function stopTransitions(){transitions.forEach(a=>a.cancel());transitions=[];ghost?.remove();ghost=null;}
+ function measure(){const mobile=window.innerWidth<=700;rx=mobile?Math.min(stage.clientWidth*.38,195):stage.clientWidth*.415;ry=mobile?158:stage.clientHeight*.405;stage.style.setProperty('--rx',rx+'px');stage.style.setProperty('--ry',ry+'px');paint();}
+ function paint(){nodes.forEach((node,i)=>{const angle=(i*360/data.length+rotation+90)*Math.PI/180;node.style.transform=`translate3d(${Math.cos(angle)*rx}px,${Math.sin(angle)*ry}px,0)`;});}
+ function finishOrbit(){cancelAnimationFrame(frame);frame=0;last=0;velocity=0;rotation=target;paint();stage.classList.remove('orbit-moving');}
+ function tick(now){
+   frame=0;
+   const dt=last?Math.min((now-last)/1000,.05):1/60;last=now;
+   // Critically damped angular spring: icons follow the ellipse at every frame.
+   const steps=Math.ceil(dt/(1/120)),h=dt/steps;
+   for(let i=0;i<steps;i++){velocity+=(100*(target-rotation)-20*velocity)*h;rotation+=velocity*h;}
+   paint();
+   if(Math.abs(target-rotation)<.015&&Math.abs(velocity)<.08){finishOrbit();return;}
+   frame=requestAnimationFrame(tick);
+ }
+ function moveOrbit(){if(motion.matches||document.hidden){finishOrbit();return;}stage.classList.add('orbit-moving');if(!frame){last=0;frame=requestAnimationFrame(tick);}}
+ function updateContent(p){
+   card.style.setProperty('--planet-color',p.color);stage.style.setProperty('--active-color',p.color);
+   document.getElementById('planet-category').textContent=p.category.toUpperCase();
+   document.getElementById('planet-number').textContent=String(selected+1).padStart(2,'0')+' / '+data.length;
+   document.getElementById('planet-visual').innerHTML=wrap(artwork[p.art]);
+   document.getElementById('planet-title').textContent=p.title;
+   document.getElementById('planet-description').textContent=p.description;
+   document.getElementById('planet-language').textContent=p.language+(p.fork?' · Fork':'');
+   document.getElementById('planet-source').href=p.url;
+   document.getElementById('planet-note').textContent=p.note;
+ }
+ function select(index){
+   const next=(index+data.length)%data.length;
+   if(initialized&&next===selected)return;
+   let delta=next-selected;if(delta>data.length/2)delta-=data.length;if(delta<-data.length/2)delta+=data.length;
+   const direction=delta<0?-1:1;
+   // Retarget from the current angle, avoiding extra revolutions after quick clicks.
+   let desired=-next*360/data.length;
+   desired+=Math.round((rotation-desired)/360)*360;
+   target=desired;selected=next;
+   stopTransitions();
+   const animate=initialized&&!motion.matches&&typeof content.animate==='function';
+   if(animate){
+     ghost=content.cloneNode(true);ghost.classList.add('focus-ghost');ghost.setAttribute('aria-hidden','true');ghost.inert=true;
+     ghost.querySelectorAll('[id]').forEach(el=>el.removeAttribute('id'));card.append(ghost);
+   }
+   updateContent(data[selected]);
+   nodes.forEach((node,i)=>node.setAttribute('aria-pressed',String(i===selected)));
+   document.getElementById('orbit-status').textContent=String(selected+1).padStart(2,'0')+' / '+data.length+' · '+data[selected].title;
+   document.getElementById('orbit-select').value=String(selected);
+   if(animate){
+     const leaving=ghost;
+     const exit=leaving.animate([{opacity:1,transform:'translateY(0)'},{opacity:0,transform:`translateY(${-direction*12}px)`}],{duration:190,easing:'ease-out',fill:'forwards'});
+     const enter=content.animate([{opacity:0,transform:`translateY(${direction*16}px)`},{opacity:1,transform:'translateY(0)'}],{duration:350,easing:'cubic-bezier(.16,1,.3,1)'});
+     transitions=[exit,enter];exit.onfinish=()=>{leaving.remove();if(ghost===leaving)ghost=null;};
+     const art=document.querySelector('#planet-visual svg');
+     if(art)transitions.push(art.animate([{transform:'scale(.96)'},{transform:'scale(1)'}],{duration:500,easing:'cubic-bezier(.16,1,.3,1)'}));
+   }
+   if(!initialized){rotation=target;paint();initialized=true;}else moveOrbit();
+ }
  nodes.forEach((node,i)=>node.addEventListener('click',()=>select(i)));
- document.getElementById('orbit-prev').addEventListener('click',()=>select(selected-1));document.getElementById('orbit-next').addEventListener('click',()=>select(selected+1));document.getElementById('orbit-select').addEventListener('change',e=>select(Number(e.target.value)));
+ document.getElementById('orbit-prev').addEventListener('click',()=>select(selected-1));
+ document.getElementById('orbit-next').addEventListener('click',()=>select(selected+1));
+ document.getElementById('orbit-select').addEventListener('change',e=>select(Number(e.target.value)));
  stage.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();select(selected+(e.key==='ArrowRight'?1:-1));nodes[selected].focus({preventScroll:true});}});
- window.addEventListener('resize',layout);select(0);
+ motion.addEventListener('change',()=>{if(motion.matches){stopTransitions();finishOrbit();}});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden){stopTransitions();finishOrbit();}});
+ window.addEventListener('resize',measure);measure();select(0);
 })();
