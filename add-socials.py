@@ -1,0 +1,7 @@
+from pathlib import Path
+from html import escape
+socials=[('LinkedIn','in','https://www.linkedin.com/in/zaw-lwin-htoo-713865250'),('GitHub','GH','https://github.com/ZawLwinHtoo'),('Instagram','ig','https://www.instagram.com/zl_shit_h/'),('Facebook','f','https://www.facebook.com/share/1FaQ9L2ULC/?mibextid=wwXIfr')]
+links=''.join(f'<a class="social-link" href="{escape(url,quote=True)}" target="_blank" rel="noopener noreferrer"><span class="social-monogram" aria-hidden="true">{mark}</span><span>{name}</span><span class="social-arrow" aria-hidden="true">&#8599;</span></a>' for name,mark,url in socials)
+footer=''.join(f'<a href="{escape(url,quote=True)}" target="_blank" rel="noopener noreferrer">{name}</a>' for name,_,url in socials)
+section='''<section class="contact wrap" id="contact"><p class="eyebrow">03 / LET'S CONNECT</p><div class="contact-grid"><h2>Good work starts<br>with a <em>conversation.</em></h2><div class="contact-socials"><p>Have a role, a project, or an idea in mind?<br>Connect with me on LinkedIn or find me below.</p><nav class="social-links" aria-label="Social profiles">'''+links+'''</nav></div></div></section></main><footer class="wrap social-footer"><span>&#169; <span id="year">2026</span> Zaw Lwin Htoo</span><nav aria-label="Footer social profiles">'''+footer+'''</nav><a href="#home">Back to top &#8593;</a></footer>'''
+p=Path('dist/index.html');s=p.read_text(encoding='utf-8');a=s.index('<section class="contact');b=s.index('<script',a);s=s[:a]+section+s[b:];p.write_text(s,encoding='utf-8')
