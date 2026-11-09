@@ -1,0 +1,22 @@
+{
+ "name":"Zaw Lwin Htoo",
+ "birthDate":"2005-06-24",
+ "location":"Yangon, Myanmar",
+ "timeZone":"Asia/Yangon",
+ "languages":["Burmese","English"],
+ "emails":["Atsuyukitetsuo71@gmail.com","zawlwinhtoo5@icloud.com"],
+ "availability":"Open to suitable software development opportunities",
+ "workPreference":"Based in Yangon. Work arrangements open for discussion.",
+ "biography":"I’m Zaw Lwin Htoo, a Software Engineering student at the University of Information Technology in Myanmar. Alongside my technical studies, I’m studying Business. My public projects explore backend systems, real-time collaboration, web interfaces, and applied computer vision.",
+ "focus":"I’m interested in building practical software and understanding how its parts work together—from data and APIs to the interfaces people use.",
+ "education":[
+  {"program":"Software Engineering","institution":"University of Information Technology, Myanmar","stages":[{"effectiveDate":"2026-11-09","label":"Fifth year"}]},
+  {"program":"Business","institution":"","detail":"LAP 4","stages":[{"effectiveDate":"2026-11-09","label":"Fourth year"}]}
+ ],
+ "projectExperience":[
+  {"title":"Backend workflows","description":"LannPya AI connects order parsing, dispatcher review, buyer confirmation, and rider queues through a FastAPI backend.","url":"https://github.com/ZawLwinHtoo/lannpya-ai"},
+  {"title":"Distributed collaboration","description":"CollabDraw is a university team project using WebSockets, Redis Pub/Sub, and multiple FastAPI nodes for shared drawing and game state.","url":"https://github.com/ZawLwinHtoo/colladraw"},
+  {"title":"Applied computer vision","description":"Conveyor Edge AI connects YOLO detection, OpenCV camera input, alert communication, and a Streamlit monitoring dashboard.","url":"https://github.com/ZawLwinHtoo/conveyor_edge_ai"}
+ ],
+ "updatedAt":"2026-11-09"
+}
