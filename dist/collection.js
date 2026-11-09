@@ -41,7 +41,16 @@
   const p=visible.find(p=>p.name===name);if(!p||selectedName===name&&fade)return;
   selectedName=name;
   const center=grid.querySelector('.still-center');if(!center)return;
-  center.replaceChildren(makeCard(p));
+  const projectCard=makeCard(p),story=grid.querySelector('.studio-story');
+  const copy=projectCard.querySelector('.collection-copy');
+  center.replaceChildren(projectCard);
+  if(story){
+   const index=visible.findIndex(item=>item.name===name)+1;
+   const heading=element('p','studio-eyebrow',`PROJECT ${String(index).padStart(2,'0')} / ${String(visible.length).padStart(2,'0')}`);
+   const repoName=element('p','studio-repo-name',p.name);
+   story.replaceChildren(heading,copy,repoName);
+   if(fade&&!reducedMotion.matches&&story.animate){story.getAnimations().forEach(a=>a.cancel());story.animate([{opacity:.35},{opacity:1}],{duration:220,easing:'ease-out'});}
+  }
   if(fade&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches&&center.animate){center.getAnimations().forEach(a=>a.cancel());center.animate([{opacity:.35},{opacity:1}],{duration:180,easing:'ease-out'});}
   grid.querySelectorAll('.still-node').forEach(n=>n.setAttribute('aria-pressed',String(n.dataset.name===name)));
   const status=grid.querySelector('.still-selection');status.textContent=p.title;
@@ -49,7 +58,7 @@
   alignSelected(fade);
  }
  function placeNodes(){
-  const mobile=window.innerWidth<=700;rx=grid.clientWidth*(mobile?.38:.43);ry=mobile?157:325;
+  const mobile=window.innerWidth<=900;rx=grid.clientWidth*(mobile?.38:.245);ry=mobile?157:245;
   grid.style.setProperty('--ring-rx',rx+'px');grid.style.setProperty('--ring-ry',ry+'px');paintRing();
  }
  function render(){
@@ -65,8 +74,9 @@
   if(!visible.length){grid.hidden=true;return;}grid.hidden=false;
   const track=element('div','still-track');track.setAttribute('aria-hidden','true');grid.append(track);
   const marker=element('div','ring-marker','SELECTED PROJECT');marker.setAttribute('aria-hidden','true');grid.append(marker);
+  const story=element('aside','studio-story');story.setAttribute('aria-label','Selected project details');grid.append(story);
   const center=element('div','still-center');grid.append(center);
-  for(const p of pageItems){const button=element('button','still-node');button.type='button';button.dataset.name=p.name;button.setAttribute('aria-label',`Show ${p.title}`);button.setAttribute('aria-pressed','false');
+  for(const p of pageItems){const button=element('button','still-node');button.type='button';button.dataset.name=p.name;button.dataset.order=String(pageItems.indexOf(p)+1).padStart(2,'0');button.setAttribute('aria-label',`Show ${p.title}`);button.setAttribute('aria-pressed','false');
    const thumb=element('span','still-thumb',p.language==='JavaScript'?'JS':p.language==='Python'?'Py':p.language==='Other'?'Git':p.language);const image=p.image&&validUrl(p.image);if(image){const img=new Image();img.alt='';img.loading='lazy';img.onerror=()=>img.remove();img.src=image;thumb.append(img);}button.append(thumb,element('span','still-label',p.title));button.addEventListener('click',()=>choose(p.name));grid.append(button);
   }
   const controls=element('div','still-controls');const previous=element('button','','←'),next=element('button','','→');previous.type=next.type='button';previous.setAttribute('aria-label','Previous project');next.setAttribute('aria-label','Next project');
