@@ -41,20 +41,30 @@ if (ctx) {
   }
   function draw() {
     ctx.clearRect(0, 0, width, height);
-    const angle = time * .13 + .3 + easedX, tilt = 1.03 + easedY;
+    const angle = time * .075 + .3 + easedX, tilt = 1.03 + easedY;
     const ca = Math.cos(angle), sa = Math.sin(angle), ct = Math.cos(tilt), st = Math.sin(tilt);
-    const scale = Math.min(width * .24, height * .34);
-    const points = geometry.map(([x,y,z,v,u]) => {
-      const rx = x*ca-z*sa, rz = x*sa+z*ca;
-      const ry = y*ct-rz*st, depth = y*st+rz*ct;
-      const perspective = 4.8/(4.8+depth);
-      return {x:width/2+rx*scale*perspective,y:height*.44+ry*scale*perspective,z:depth,p:perspective,v,u};
-    }).sort((a,b)=>b.z-a.z);
+    const scale = Math.min(width * .25, height * .33);
+    const projected=geometry.map(([x,y,z,v,u])=>{
+      const rx=x*ca-z*sa,rz=x*sa+z*ca;
+      const ry=y*ct-rz*st,depth=y*st+rz*ct;
+      const perspective=4.8/(4.8+depth);
+      return {x:width/2+rx*scale*perspective,y:height*.45+ry*scale*perspective,z:depth,p:perspective,v,u};
+    });
+    // Fine surface ribs give the point sculpture a more substantial material.
+    for(let ring=0;ring<74;ring+=2){
+      const strip=projected.slice(ring*46,(ring+1)*46);
+      const depth=strip.reduce((sum,p)=>sum+p.z,0)/strip.length;
+      const light=Math.max(0,Math.min(1,(1.9-depth)/3.8));
+      ctx.strokeStyle=`hsla(${83+light*12},${25+light*15}%,${30+light*43}%,${.1+light*.25})`;
+      ctx.lineWidth=.45+light*.35;ctx.beginPath();
+      strip.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.closePath();ctx.stroke();
+    }
+    const points=projected.sort((a,b)=>b.z-a.z);
     for(const point of points){
-      const light = Math.max(0,Math.min(1,(1.9-point.z)/3.8));
-      const glow = .5+.5*Math.sin(point.v+point.u*2);
-      ctx.fillStyle=`hsla(${76+glow*24},${23+light*38}%,${30+light*51}%,${.35+light*.6})`;
-      ctx.beginPath();ctx.arc(point.x,point.y,(.62+light*.72)*point.p,0,Math.PI*2);ctx.fill();
+      const light=Math.max(0,Math.min(1,(1.9-point.z)/3.8));
+      const highlight=Math.pow(.5+.5*Math.cos(point.v-point.u*.4),6);
+      ctx.fillStyle=`hsla(${77+light*16},${26+light*28}%,${28+light*43+highlight*18}%,${.32+light*.63})`;
+      ctx.beginPath();ctx.arc(point.x,point.y,(.52+light*.72+highlight*.24)*point.p,0,Math.PI*2);ctx.fill();
     }
   }
   function stop(){cancelAnimationFrame(frame);frame=0;last=0;}
