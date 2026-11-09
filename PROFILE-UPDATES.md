@@ -12,7 +12,7 @@ Example education stage:
 `{"effectiveDate":"2027-07-01","label":"Graduate"}`
 Only add that example after its factual accuracy is confirmed. It is not part of the live profile.
 
-The Business institution name is intentionally empty pending the user's clarification of its official name and LAP 4. Business, fourth year, and LAP 4 are shown as supplied.
+The user confirmed concurrent study at University of Information Technology (Software Engineering, fifth year) and Myanmar Institute of Theology (Business, fourth year, Liberal Arts Program / LAP). These are separate institutions and programs.
 
 An embedded copy of profile.json in the `profile-snapshot` script in index.html supplies a fallback if the JSON request fails. When publishing profile edits, update both the JSON and that fallback. Offline fallback may show the last published facts; it cannot infer later real-world events.
 
