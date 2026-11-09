@@ -11,6 +11,22 @@
  function link(url,label,cls){const el=element('a',cls,label);el.href=url;el.target='_blank';el.rel='noopener noreferrer';return el;}
  function sourceVisual(p){const box=element('div','file-preview');box.append(element('span','file-heading',p.name+' /'));const files=Array.isArray(p.files)&&p.files.length?p.files:[`Branch: ${p.branch||'main'}`,`Language: ${p.language}`,p.fork?'Forked repository':'Original public repository','Open GitHub to explore the source'];files.slice(0,7).forEach(file=>box.append(element('span','',String(file))));return box;}
  let selectedName='',visible=[],ringPage=0;
+ let ringAngle=0,orbitFrame=0,rx=0,ry=0;
+ const reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
+ function paintRing(){const nodes=[...grid.querySelectorAll('.still-node')];nodes.forEach((node,i)=>{const angle=(-90+i*360/nodes.length+ringAngle)*Math.PI/180;node.style.transform=`translate3d(${Math.cos(angle)*rx}px,${Math.sin(angle)*ry}px,0)`;});}
+ function alignSelected(animate){
+  const nodes=[...grid.querySelectorAll('.still-node')],index=nodes.findIndex(n=>n.dataset.name===selectedName);
+  cancelAnimationFrame(orbitFrame);orbitFrame=0;if(index<0)return;
+  let target=-index*360/nodes.length;target+=Math.round((ringAngle-target)/360)*360;
+  const from=ringAngle,distance=target-from;
+  if(!animate||reducedMotion.matches||Math.abs(distance)<.01){ringAngle=target;paintRing();return;}
+  const duration=420+Math.abs(distance)/180*220;
+  let started=null;
+  function tick(now){if(started===null)started=now;const t=Math.min((now-started)/duration,1);const ease=(1-Math.cos(Math.PI*t))/2;ringAngle=from+distance*ease;paintRing();if(t<1)orbitFrame=requestAnimationFrame(tick);else{orbitFrame=0;ringAngle=target;paintRing();}}
+  orbitFrame=requestAnimationFrame(tick);
+ }
+ reducedMotion.addEventListener('change',()=>{if(reducedMotion.matches)alignSelected(false);});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)alignSelected(false);});
  function makeCard(p){
    const card=element('article','collection-card'),visual=link(p.url,'','collection-visual');visual.setAttribute('aria-label',`View ${p.title} source`);
    const fallback=sourceVisual(p);visual.append(fallback);
@@ -30,11 +46,11 @@
   grid.querySelectorAll('.still-node').forEach(n=>n.setAttribute('aria-pressed',String(n.dataset.name===name)));
   const status=grid.querySelector('.still-selection');status.textContent=p.title;
   const picker=grid.querySelector('.still-picker');picker.value=name;
+  alignSelected(fade);
  }
  function placeNodes(){
-  const mobile=window.innerWidth<=700,rx=grid.clientWidth*(mobile?.38:.43),ry=mobile?157:325;
-  grid.style.setProperty('--ring-rx',rx+'px');grid.style.setProperty('--ring-ry',ry+'px');
-  const nodes=[...grid.querySelectorAll('.still-node')];nodes.forEach((n,i)=>{const angle=(-90+i*360/nodes.length)*Math.PI/180;n.style.transform=`translate(${Math.cos(angle)*rx}px,${Math.sin(angle)*ry}px)`;});
+  const mobile=window.innerWidth<=700;rx=grid.clientWidth*(mobile?.38:.43);ry=mobile?157:325;
+  grid.style.setProperty('--ring-rx',rx+'px');grid.style.setProperty('--ring-ry',ry+'px');paintRing();
  }
  function render(){
   const query=search.value.trim().toLowerCase(),lang=language.value;
@@ -44,10 +60,11 @@
   const pageSize=visible.length<=16?16:12,pages=Math.max(1,Math.ceil(visible.length/pageSize));ringPage=Math.min(ringPage,pages-1);
   const pageItems=visible.slice(ringPage*pageSize,(ringPage+1)*pageSize);
   if(!pageItems.some(p=>p.name===selectedName))selectedName=pageItems[0]?.name||'';
-  grid.classList.add('stationary-gallery');grid.replaceChildren();
+  cancelAnimationFrame(orbitFrame);orbitFrame=0;grid.classList.add('stationary-gallery');grid.replaceChildren();
   document.getElementById('collection-count').textContent=`${visible.length} of ${projects.length} public repositories`;document.getElementById('collection-empty').hidden=visible.length!==0;
   if(!visible.length){grid.hidden=true;return;}grid.hidden=false;
   const track=element('div','still-track');track.setAttribute('aria-hidden','true');grid.append(track);
+  const marker=element('div','ring-marker','SELECTED PROJECT');marker.setAttribute('aria-hidden','true');grid.append(marker);
   const center=element('div','still-center');grid.append(center);
   for(const p of pageItems){const button=element('button','still-node');button.type='button';button.dataset.name=p.name;button.setAttribute('aria-label',`Show ${p.title}`);button.setAttribute('aria-pressed','false');
    const thumb=element('span','still-thumb',p.language==='JavaScript'?'JS':p.language==='Python'?'Py':p.language==='Other'?'Git':p.language);const image=p.image&&validUrl(p.image);if(image){const img=new Image();img.alt='';img.loading='lazy';img.onerror=()=>img.remove();img.src=image;thumb.append(img);}button.append(thumb,element('span','still-label',p.title));button.addEventListener('click',()=>choose(p.name));grid.append(button);
@@ -55,9 +72,9 @@
   const controls=element('div','still-controls');const previous=element('button','','←'),next=element('button','','→');previous.type=next.type='button';previous.setAttribute('aria-label','Previous project');next.setAttribute('aria-label','Next project');
   function step(offset){const idx=visible.findIndex(p=>p.name===selectedName),target=visible[(idx+offset+visible.length)%visible.length];const targetPage=Math.floor(visible.indexOf(target)/pageSize);if(targetPage!==ringPage){ringPage=targetPage;selectedName=target.name;render();}else choose(target.name);}
   previous.addEventListener('click',()=>step(-1));next.addEventListener('click',()=>step(1));const status=element('span','still-selection');status.setAttribute('aria-live','polite');controls.append(previous,status,next);grid.append(controls);
-  const label=element('label','still-jump','Jump to project');const picker=element('select','still-picker');visible.forEach(p=>picker.append(new Option(p.title,p.name)));picker.addEventListener('change',()=>{const p=visible.find(p=>p.name===picker.value);ringPage=Math.floor(visible.indexOf(p)/pageSize);selectedName=p.name;render();});label.append(picker);grid.append(label);
+  const label=element('label','still-jump','Jump to project');const picker=element('select','still-picker');visible.forEach(p=>picker.append(new Option(p.title,p.name)));picker.addEventListener('change',()=>{const p=visible.find(p=>p.name===picker.value);const nextPage=Math.floor(visible.indexOf(p)/pageSize);if(nextPage===ringPage){choose(p.name);}else{ringPage=nextPage;selectedName=p.name;render();}});label.append(picker);grid.append(label);
   if(pages>1){const pageControls=element('div','still-pages');const back=element('button','','Previous circle'),forward=element('button','','Next circle');back.type=forward.type='button';back.disabled=ringPage===0;forward.disabled=ringPage===pages-1;back.addEventListener('click',()=>{ringPage--;render();});forward.addEventListener('click',()=>{ringPage++;render();});pageControls.append(back,element('span','',`Circle ${ringPage+1} of ${pages}`),forward);grid.append(pageControls);}
-  choose(selectedName,false);placeNodes();
+  placeNodes();choose(selectedName,false);
  }
  window.addEventListener('resize',placeNodes);
  async function getJson(url){const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),15000);try{const r=await fetch(url,{signal:controller.signal,headers:{Accept:'application/vnd.github+json'}});if(!r.ok)throw new Error('GitHub unavailable');return await r.json();}finally{clearTimeout(timer);}}
