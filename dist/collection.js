@@ -35,6 +35,7 @@
    const copy=element('div','collection-copy'),meta=element('div','collection-meta');meta.append(element('span','',p.language),element('span','',p.fork?'Fork':'Original repository'));
    copy.append(meta,element('h3','',p.title),element('p','',p.description),link(p.url,'View repository ↗'));
    const homepage=validUrl(p.homepage);if(p.homepage&&homepage)copy.append(link(homepage,'Project website ↗'));
+   if(p.name==='colladraw'){const demo=element('a','','Try the drawing playground ↗');demo.href='#playground';copy.append(demo);}
    card.append(visual,copy);return card;
  }
  function choose(name,fade=true){
