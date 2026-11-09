@@ -10,12 +10,8 @@
  function element(tag,cls,text){const el=document.createElement(tag);if(cls)el.className=cls;if(text)el.textContent=text;return el;}
  function link(url,label,cls){const el=element('a',cls,label);el.href=url;el.target='_blank';el.rel='noopener noreferrer';return el;}
  function sourceVisual(p){const box=element('div','file-preview');box.append(element('span','file-heading',p.name+' /'));const files=Array.isArray(p.files)&&p.files.length?p.files:[`Branch: ${p.branch||'main'}`,`Language: ${p.language}`,p.fork?'Forked repository':'Original public repository','Open GitHub to explore the source'];files.slice(0,7).forEach(file=>box.append(element('span','',String(file))));return box;}
- function render(){
-  const query=search.value.trim().toLowerCase(),lang=language.value;
-  const values=[...new Set(projects.map(p=>p.language))].sort();language.replaceChildren(new Option('All languages',''),...values.map(v=>new Option(v,v)));language.value=values.includes(lang)?lang:'';
-  const shown=projects.filter(p=>(!language.value||p.language===language.value)&&`${p.title} ${p.name} ${p.description} ${p.language}`.toLowerCase().includes(query));
-  const fragment=document.createDocumentFragment();
-  for(const p of shown){
+ let selectedName='',visible=[],ringPage=0;
+ function makeCard(p){
    const card=element('article','collection-card'),visual=link(p.url,'','collection-visual');visual.setAttribute('aria-label',`View ${p.title} source`);
    const fallback=sourceVisual(p);visual.append(fallback);
    const image=p.image&&validUrl(p.image);
@@ -23,10 +19,47 @@
    const copy=element('div','collection-copy'),meta=element('div','collection-meta');meta.append(element('span','',p.language),element('span','',p.fork?'Fork':'Original repository'));
    copy.append(meta,element('h3','',p.title),element('p','',p.description),link(p.url,'View repository ↗'));
    const homepage=validUrl(p.homepage);if(p.homepage&&homepage)copy.append(link(homepage,'Project website ↗'));
-   card.append(visual,copy);fragment.append(card);
-  }
-  grid.replaceChildren(fragment);document.getElementById('collection-count').textContent=`${shown.length} of ${projects.length} public repositories`;document.getElementById('collection-empty').hidden=shown.length!==0;
+   card.append(visual,copy);return card;
  }
+ function choose(name,fade=true){
+  const p=visible.find(p=>p.name===name);if(!p||selectedName===name&&fade)return;
+  selectedName=name;
+  const center=grid.querySelector('.still-center');if(!center)return;
+  center.replaceChildren(makeCard(p));
+  if(fade&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches&&center.animate){center.getAnimations().forEach(a=>a.cancel());center.animate([{opacity:.35},{opacity:1}],{duration:180,easing:'ease-out'});}
+  grid.querySelectorAll('.still-node').forEach(n=>n.setAttribute('aria-pressed',String(n.dataset.name===name)));
+  const status=grid.querySelector('.still-selection');status.textContent=p.title;
+  const picker=grid.querySelector('.still-picker');picker.value=name;
+ }
+ function placeNodes(){
+  const mobile=window.innerWidth<=700,rx=grid.clientWidth*(mobile?.38:.43),ry=mobile?157:325;
+  grid.style.setProperty('--ring-rx',rx+'px');grid.style.setProperty('--ring-ry',ry+'px');
+  const nodes=[...grid.querySelectorAll('.still-node')];nodes.forEach((n,i)=>{const angle=(-90+i*360/nodes.length)*Math.PI/180;n.style.transform=`translate(${Math.cos(angle)*rx}px,${Math.sin(angle)*ry}px)`;});
+ }
+ function render(){
+  const query=search.value.trim().toLowerCase(),lang=language.value;
+  const values=[...new Set(projects.map(p=>p.language))].sort();language.replaceChildren(new Option('All languages',''),...values.map(v=>new Option(v,v)));language.value=values.includes(lang)?lang:'';
+  visible=projects.filter(p=>(!language.value||p.language===language.value)&&`${p.title} ${p.name} ${p.description} ${p.language}`.toLowerCase().includes(query));
+  // Keep a readable ring as the collection grows. Extra projects use further pages.
+  const pageSize=visible.length<=16?16:12,pages=Math.max(1,Math.ceil(visible.length/pageSize));ringPage=Math.min(ringPage,pages-1);
+  const pageItems=visible.slice(ringPage*pageSize,(ringPage+1)*pageSize);
+  if(!pageItems.some(p=>p.name===selectedName))selectedName=pageItems[0]?.name||'';
+  grid.classList.add('stationary-gallery');grid.replaceChildren();
+  document.getElementById('collection-count').textContent=`${visible.length} of ${projects.length} public repositories`;document.getElementById('collection-empty').hidden=visible.length!==0;
+  if(!visible.length){grid.hidden=true;return;}grid.hidden=false;
+  const track=element('div','still-track');track.setAttribute('aria-hidden','true');grid.append(track);
+  const center=element('div','still-center');grid.append(center);
+  for(const p of pageItems){const button=element('button','still-node');button.type='button';button.dataset.name=p.name;button.setAttribute('aria-label',`Show ${p.title}`);button.setAttribute('aria-pressed','false');
+   const thumb=element('span','still-thumb',p.language==='JavaScript'?'JS':p.language==='Python'?'Py':p.language==='Other'?'Git':p.language);const image=p.image&&validUrl(p.image);if(image){const img=new Image();img.alt='';img.loading='lazy';img.onerror=()=>img.remove();img.src=image;thumb.append(img);}button.append(thumb,element('span','still-label',p.title));button.addEventListener('click',()=>choose(p.name));grid.append(button);
+  }
+  const controls=element('div','still-controls');const previous=element('button','','←'),next=element('button','','→');previous.type=next.type='button';previous.setAttribute('aria-label','Previous project');next.setAttribute('aria-label','Next project');
+  function step(offset){const idx=visible.findIndex(p=>p.name===selectedName),target=visible[(idx+offset+visible.length)%visible.length];const targetPage=Math.floor(visible.indexOf(target)/pageSize);if(targetPage!==ringPage){ringPage=targetPage;selectedName=target.name;render();}else choose(target.name);}
+  previous.addEventListener('click',()=>step(-1));next.addEventListener('click',()=>step(1));const status=element('span','still-selection');status.setAttribute('aria-live','polite');controls.append(previous,status,next);grid.append(controls);
+  const label=element('label','still-jump','Jump to project');const picker=element('select','still-picker');visible.forEach(p=>picker.append(new Option(p.title,p.name)));picker.addEventListener('change',()=>{const p=visible.find(p=>p.name===picker.value);ringPage=Math.floor(visible.indexOf(p)/pageSize);selectedName=p.name;render();});label.append(picker);grid.append(label);
+  if(pages>1){const pageControls=element('div','still-pages');const back=element('button','','Previous circle'),forward=element('button','','Next circle');back.type=forward.type='button';back.disabled=ringPage===0;forward.disabled=ringPage===pages-1;back.addEventListener('click',()=>{ringPage--;render();});forward.addEventListener('click',()=>{ringPage++;render();});pageControls.append(back,element('span','',`Circle ${ringPage+1} of ${pages}`),forward);grid.append(pageControls);}
+  choose(selectedName,false);placeNodes();
+ }
+ window.addEventListener('resize',placeNodes);
  async function getJson(url){const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),15000);try{const r=await fetch(url,{signal:controller.signal,headers:{Accept:'application/vnd.github+json'}});if(!r.ok)throw new Error('GitHub unavailable');return await r.json();}finally{clearTimeout(timer);}}
  async function update(force=false){
   if(busy||(!force&&Date.now()-lastSync<ttl))return;
