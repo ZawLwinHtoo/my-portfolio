@@ -1,0 +1,7 @@
+(() => {
+ const holder=document.querySelector('.sculpture'),frame=holder?.querySelector('.spatial-frame');if(!holder||!frame)return;
+ const reduce=window.matchMedia('(prefers-reduced-motion: reduce)'),fine=window.matchMedia('(hover: hover) and (pointer: fine)');let raf=0,point=null;
+ function reset(){if(raf)cancelAnimationFrame(raf);raf=0;point=null;['--hero-rx','--hero-ry','--hero-light-x','--hero-light-y'].forEach(k=>frame.style.removeProperty(k));}
+ function paint(){raf=0;if(!point)return;const r=holder.getBoundingClientRect();if(!r.width||!r.height)return;const x=Math.max(0,Math.min(1,(point.x-r.left)/r.width)),y=Math.max(0,Math.min(1,(point.y-r.top)/r.height));frame.style.setProperty('--hero-rx',`${((.5-y)*6).toFixed(2)}deg`);frame.style.setProperty('--hero-ry',`${((x-.5)*8).toFixed(2)}deg`);frame.style.setProperty('--hero-light-x',`${(x*100).toFixed(1)}%`);frame.style.setProperty('--hero-light-y',`${(y*100).toFixed(1)}%`);}
+ holder.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||reduce.matches||!fine.matches)return;point={x:e.clientX,y:e.clientY};if(!raf)raf=requestAnimationFrame(paint);},{passive:true});holder.addEventListener('pointerleave',reset,{passive:true});window.addEventListener('blur',reset);document.addEventListener('visibilitychange',()=>{if(document.hidden)reset();});reduce.addEventListener('change',()=>{if(reduce.matches)reset();});fine.addEventListener('change',()=>{if(!fine.matches)reset();});
+})();
