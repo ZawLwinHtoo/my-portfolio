@@ -21,73 +21,48 @@ if ('IntersectionObserver' in window && !reducedMotion.matches) {
     el.classList.add('reveal-ready'); observer.observe(el);
   });
 }
-// A locally drawn ribbon sculpture; no graphics libraries or remote assets.
+// A calm glass sphere with a slowly shifting wireframe.
 const holder = document.querySelector('.sculpture');
 const canvas = holder?.querySelector('canvas');
 const ctx = canvas?.getContext('2d');
 const pauseButton = document.querySelector('.motion-control');
 if (ctx) {
-  let width = 0, height = 0, time = 0, frame = 0, last = 0;
-  let paused = reducedMotion.matches, onScreen = true;
-  let pointerX = 0, pointerY = 0, easedX = 0, easedY = 0;
-  const geometry = [];
-  for (let ring = 0; ring < 74; ring++) {
-    const u = ring / 74 * Math.PI * 2;
-    for (let dot = 0; dot < 46; dot++) {
-      const v = dot / 46 * Math.PI * 2;
-      const radius = 1.27 + .38 * Math.cos(v);
-      geometry.push([radius * Math.cos(u), radius * Math.sin(u), .38 * Math.sin(v) + .34 * Math.sin(3 * u), v, u]);
-    }
-  }
-  function draw() {
-    ctx.clearRect(0, 0, width, height);
-    const angle = time * .075 + .3 + easedX, tilt = 1.03 + easedY;
-    const ca = Math.cos(angle), sa = Math.sin(angle), ct = Math.cos(tilt), st = Math.sin(tilt);
-    const scale = Math.min(width * .25, height * .33);
-    const projected=geometry.map(([x,y,z,v,u])=>{
-      const rx=x*ca-z*sa,rz=x*sa+z*ca;
-      const ry=y*ct-rz*st,depth=y*st+rz*ct;
-      const perspective=4.8/(4.8+depth);
-      return {x:width/2+rx*scale*perspective,y:height*.45+ry*scale*perspective,z:depth,p:perspective,v,u};
-    });
-    // Fine surface ribs give the point sculpture a more substantial material.
-    for(let ring=0;ring<74;ring+=2){
-      const strip=projected.slice(ring*46,(ring+1)*46);
-      const depth=strip.reduce((sum,p)=>sum+p.z,0)/strip.length;
-      const light=Math.max(0,Math.min(1,(1.9-depth)/3.8));
-      ctx.strokeStyle=`hsla(${83+light*12},${25+light*15}%,${30+light*43}%,${.1+light*.25})`;
-      ctx.lineWidth=.45+light*.35;ctx.beginPath();
-      strip.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.closePath();ctx.stroke();
-    }
-    const points=projected.sort((a,b)=>b.z-a.z);
-    for(const point of points){
-      const light=Math.max(0,Math.min(1,(1.9-point.z)/3.8));
-      const highlight=Math.pow(.5+.5*Math.cos(point.v-point.u*.4),6);
-      ctx.fillStyle=`hsla(${77+light*16},${26+light*28}%,${28+light*43+highlight*18}%,${.32+light*.63})`;
-      ctx.beginPath();ctx.arc(point.x,point.y,(.52+light*.72+highlight*.24)*point.p,0,Math.PI*2);ctx.fill();
-    }
-  }
-  function stop(){cancelAnimationFrame(frame);frame=0;last=0;}
-  function tick(now){
-    frame=0;
-    if(paused||!onScreen||document.hidden)return;
-    if(last)time+=Math.min((now-last)/1000,.05);
-    last=now;easedX+=(pointerX-easedX)*.04;easedY+=(pointerY-easedY)*.04;
-    draw();frame=requestAnimationFrame(tick);
-  }
-  function run(){if(!frame&&!paused&&onScreen&&!document.hidden)frame=requestAnimationFrame(tick);}
-  function resize(){
-    width=holder.clientWidth;height=holder.clientHeight;
-    const dpr=Math.min(window.devicePixelRatio||1,2);
-    canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);draw();
-  }
-  function syncButton(){pauseButton.textContent=paused?'Play motion':'Pause motion';pauseButton.setAttribute('aria-pressed',String(paused));}
-  pauseButton.addEventListener('click',()=>{paused=!paused;syncButton();if(paused)stop();else run();});
-  reducedMotion.addEventListener('change',event=>{paused=event.matches;syncButton();if(paused){stop();draw();}else run();});
-  holder.addEventListener('pointermove',event=>{if(paused)return;const r=holder.getBoundingClientRect();pointerX=((event.clientX-r.left)/r.width-.5)*.6;pointerY=((event.clientY-r.top)/r.height-.5)*.3;});
-  holder.addEventListener('pointerleave',()=>{pointerX=0;pointerY=0;});
-  document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();else run();});
-  if('IntersectionObserver' in window)new IntersectionObserver(entries=>{onScreen=entries[0].isIntersecting;if(onScreen)run();else stop();}).observe(holder);
-  if('ResizeObserver' in window)new ResizeObserver(resize).observe(holder);else window.addEventListener('resize',resize);
-  resize();syncButton();run();
+ let width=0,height=0,time=0,frame=0,last=0;
+ let paused=reducedMotion.matches,onScreen=true,pointerX=0,pointerY=0,easedX=0,easedY=0;
+ function draw(){
+  ctx.clearRect(0,0,width,height);
+  const radius=Math.min(width*.33,height*.38),cx=width*.5,cy=height*.44;
+  if(radius<=0)return;
+  const glow=ctx.createRadialGradient(cx,cy,radius*.35,cx,cy,radius*1.6);
+  glow.addColorStop(0,'rgba(182,229,167,.12)');glow.addColorStop(1,'rgba(129,190,146,0)');ctx.fillStyle=glow;ctx.fillRect(0,0,width,height);
+  // Two quiet orbital lines sit behind the glass surface.
+  ctx.strokeStyle='rgba(210,242,193,.18)';ctx.lineWidth=.8;
+  for(const angle of [-.54,.5]){ctx.beginPath();ctx.ellipse(cx,cy,radius*1.23,radius*.33,angle,0,Math.PI*2);ctx.stroke();}
+  const glass=ctx.createRadialGradient(cx-radius*.36,cy-radius*.42,radius*.03,cx+radius*.15,cy+radius*.19,radius*1.22);
+  glass.addColorStop(0,'rgba(225,255,217,.34)');glass.addColorStop(.21,'rgba(138,185,146,.22)');glass.addColorStop(.62,'rgba(33,70,46,.63)');glass.addColorStop(1,'rgba(10,26,16,.92)');
+  ctx.beginPath();ctx.arc(cx,cy,radius,0,Math.PI*2);ctx.fillStyle=glass;ctx.fill();
+  ctx.save();ctx.beginPath();ctx.arc(cx,cy,radius-.5,0,Math.PI*2);ctx.clip();
+  const spin=time*.035+.55+easedX,tilt=.24+easedY,ca=Math.cos(spin),sa=Math.sin(spin),ct=Math.cos(tilt),st=Math.sin(tilt);
+  function project(lat,lon){const x=Math.cos(lat)*Math.cos(lon),y=Math.sin(lat),z=Math.cos(lat)*Math.sin(lon);const xr=x*ca+z*sa,zr=-x*sa+z*ca;return {x:cx+xr*radius,y:cy+(y*ct-zr*st)*radius,z:y*st+zr*ct};}
+  function line(points,front){let drawing=false;ctx.beginPath();for(const p of points){const visible=front?p.z>=0:p.z<0;if(visible){if(!drawing){ctx.moveTo(p.x,p.y);drawing=true;}else ctx.lineTo(p.x,p.y);}else drawing=false;}ctx.stroke();}
+  function mesh(front){ctx.strokeStyle=front?'rgba(220,249,204,.31)':'rgba(185,226,184,.08)';ctx.lineWidth=front?.8:.55;for(let n=-5;n<=5;n++){const lat=n*Math.PI/12,points=[];for(let j=0;j<=80;j++)points.push(project(lat,j*Math.PI*2/80));line(points,front);}for(let n=0;n<18;n++){const lon=n*Math.PI*2/18,points=[];for(let j=0;j<=70;j++)points.push(project(-Math.PI/2+j*Math.PI/70,lon));line(points,front);}}
+  mesh(false);mesh(true);
+  const shine=ctx.createRadialGradient(cx-radius*.38,cy-radius*.48,0,cx-radius*.38,cy-radius*.48,radius*.64);shine.addColorStop(0,'rgba(255,255,245,.26)');shine.addColorStop(.42,'rgba(228,255,220,.07)');shine.addColorStop(1,'rgba(228,255,220,0)');ctx.fillStyle=shine;ctx.fillRect(cx-radius,cy-radius,radius*2,radius*2);ctx.restore();
+  ctx.beginPath();ctx.arc(cx,cy,radius,0,Math.PI*2);ctx.strokeStyle='rgba(220,252,207,.53)';ctx.lineWidth=1;ctx.stroke();
+  ctx.beginPath();ctx.ellipse(cx-radius*.18,cy-radius*.27,radius*.63,radius*.39,-.6,3.5,5.3);ctx.strokeStyle='rgba(245,255,236,.42)';ctx.lineWidth=1.3;ctx.stroke();
+  ctx.beginPath();ctx.ellipse(cx,cy,radius*1.23,radius*.33,-.54,.1,2.25);ctx.strokeStyle='rgba(220,250,202,.4)';ctx.lineWidth=1;ctx.stroke();
+ }
+ function stop(){cancelAnimationFrame(frame);frame=0;last=0;}
+ function tick(now){frame=0;if(paused||!onScreen||document.hidden)return;if(last)time+=Math.min((now-last)/1000,.05);last=now;easedX+=(pointerX-easedX)*.035;easedY+=(pointerY-easedY)*.035;draw();frame=requestAnimationFrame(tick);}
+ function run(){if(!frame&&!paused&&onScreen&&!document.hidden)frame=requestAnimationFrame(tick);}
+ function resize(){width=holder.clientWidth;height=holder.clientHeight;const dpr=Math.min(window.devicePixelRatio||1,2);canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);draw();}
+ function syncButton(){pauseButton.textContent=paused?'Play motion':'Pause motion';pauseButton.setAttribute('aria-pressed',String(paused));}
+ pauseButton.addEventListener('click',()=>{paused=!paused;syncButton();if(paused)stop();else run();});
+ reducedMotion.addEventListener('change',e=>{paused=e.matches;syncButton();if(paused){stop();draw();}else run();});
+ holder.addEventListener('pointermove',e=>{if(paused||e.pointerType!=='mouse')return;const r=holder.getBoundingClientRect();pointerX=((e.clientX-r.left)/r.width-.5)*.25;pointerY=((e.clientY-r.top)/r.height-.5)*.18;});
+ holder.addEventListener('pointerleave',()=>{pointerX=0;pointerY=0;});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();else run();});
+ if('IntersectionObserver' in window)new IntersectionObserver(entries=>{onScreen=entries[0].isIntersecting;if(onScreen)run();else stop();}).observe(holder);
+ if('ResizeObserver' in window)new ResizeObserver(resize).observe(holder);else window.addEventListener('resize',resize);
+ resize();syncButton();run();
 }
