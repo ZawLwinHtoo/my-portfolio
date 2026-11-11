@@ -6,11 +6,11 @@
  let projects=snapshot.items,lastSync=0,busy=false;
  function validUrl(value){try{const u=new URL(value,location.href);return u.protocol==='https:'||u.origin===location.origin?u.href:null;}catch{return null;}}
  function validRepo(p){return p&&typeof p.name==='string'&&typeof p.description==='string'&&p.url===`https://github.com/${owner}/${p.name}`&&typeof p.language==='string';}
- try{const cached=JSON.parse(localStorage.getItem(cacheKey));if(cached&&Number.isFinite(cached.time)&&Array.isArray(cached.items)&&cached.items.every(validRepo)){projects=cached.items;lastSync=cached.time;}}catch{}
+ try{const cached=JSON.parse(localStorage.getItem(cacheKey));if(cached&&Number.isFinite(cached.time)&&Array.isArray(cached.items)&&cached.items.every(validRepo)){projects=cached.items;lastSync=cached.items.some(p=>!p.created_at)?0:cached.time;}}catch{}
  function element(tag,cls,text){const el=document.createElement(tag);if(cls)el.className=cls;if(text)el.textContent=text;return el;}
  function link(url,label,cls){const el=element('a',cls,label);el.href=url;el.target='_blank';el.rel='noopener noreferrer';return el;}
  function sourceVisual(p){const box=element('div','file-preview');box.append(element('span','file-heading',p.name+' /'));const files=Array.isArray(p.files)&&p.files.length?p.files:[`Branch: ${p.branch||'main'}`,`Language: ${p.language}`,p.fork?'Forked repository':'Original public repository','Open GitHub to explore the source'];files.slice(0,7).forEach(file=>box.append(element('span','',String(file))));return box;}
- let selectedName='',visible=[],ringPage=0;
+ let selectedName='lannpya-ai',visible=[],ringPage=0;
  let ringAngle=0,orbitFrame=0,rx=0,ry=0;
  const reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
  function paintRing(){const nodes=[...grid.querySelectorAll('.still-node')];nodes.forEach((node,i)=>{const angle=(-90+i*360/nodes.length+ringAngle)*Math.PI/180;node.style.transform=`translate3d(${Math.cos(angle)*rx}px,${Math.sin(angle)*ry}px,0)`;});}
@@ -35,8 +35,6 @@
    const copy=element('div','collection-copy'),meta=element('div','collection-meta');meta.append(element('span','',p.language),element('span','',p.fork?'Fork':'Original repository'));
    copy.append(meta,element('h3','',p.title),element('p','',p.description),link(p.url,'View repository ↗'));
    const homepage=validUrl(p.homepage);if(p.homepage&&homepage)copy.append(link(homepage,'Project website ↗'));
-   const briefs={'lannpya-ai':'brief-lannpya','colladraw':'brief-colladraw','conveyor_edge_ai':'brief-conveyor'};
-   if(briefs[p.name]){const brief=element('a','project-brief-link','Read the project brief');brief.href='#'+briefs[p.name];copy.append(brief);}
    card.append(visual,copy);return card;
  }
  function choose(name,fade=true){
@@ -99,13 +97,13 @@
    const previous=new Map(projects.map(p=>[p.name,p]));
    const next= repos.filter(r=>!r.private&&r.owner?.login?.toLowerCase()===owner.toLowerCase()).map(r=>{
     const c=config.get(r.name)||{},prior=previous.get(r.name)||{};
-    return {name:r.name,title:c.title||r.name.replace(/[-_]+/g,' '),description:c.description||r.description||'Explore the source and project files on GitHub.',language:r.language||'Other',fork:Boolean(r.fork),url:`https://github.com/${owner}/${r.name}`,homepage:r.homepage||'',branch:r.default_branch,updated:r.updated_at,files:c.files||prior.files||[],image:c.image||prior.image||`https://raw.githubusercontent.com/${owner}/${encodeURIComponent(r.name)}/${encodeURIComponent(r.default_branch)}/.github/portfolio.png`,imageLabel:c.imageLabel||'Project cover from the repository'};
+    return {name:r.name,title:c.title||r.name.replace(/[-_]+/g,' '),description:c.description||r.description||'Explore the source and project files on GitHub.',language:r.language||'Other',fork:Boolean(r.fork),url:`https://github.com/${owner}/${r.name}`,homepage:r.homepage||'',branch:r.default_branch,updated:r.updated_at,created_at:r.created_at,files:c.files||prior.files||[],image:c.image||prior.image||`https://raw.githubusercontent.com/${owner}/${encodeURIComponent(r.name)}/${encodeURIComponent(r.default_branch)}/.github/portfolio.png`,imageLabel:c.imageLabel||'Project cover from the repository'};
    });
    // Enrich new projects with real source paths; failure leaves the metadata preview usable.
    const missing=next.filter(p=>!p.files.length);
    for(let i=0;i<missing.length;i+=3)await Promise.all(missing.slice(i,i+3).map(async p=>{try{const files=await getJson(`https://api.github.com/repos/${owner}/${encodeURIComponent(p.name)}/contents`);if(Array.isArray(files))p.files=files.filter(f=>!f.name.startsWith('.')).slice(0,7).map(f=>f.name+(f.type==='dir'?'/':''));}catch{}}));
    projects=next;lastSync=Date.now();try{localStorage.setItem(cacheKey,JSON.stringify({time:lastSync,items:projects}));}catch{}
-   render();sync.textContent='Up to date with public GitHub repositories';
+   render();window.dispatchEvent(new CustomEvent('portfolio:repositories',{detail:projects}));sync.textContent='Up to date with public GitHub repositories';
   }catch{sync.textContent='Showing saved projects · GitHub is temporarily unavailable';}
   finally{busy=false;refresh.disabled=false;refresh.textContent='Refresh projects ↻';}
  }

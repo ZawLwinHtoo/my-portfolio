@@ -1,0 +1,25 @@
+{
+  "projects": [
+    {
+      "name": "lannpya-ai",
+      "title": "LannPya AI",
+      "created_at": "2026-10-20T19:08:24Z",
+      "url": "https://github.com/ZawLwinHtoo/lannpya-ai",
+      "description": "Last-mile delivery workflows and backend systems."
+    },
+    {
+      "name": "conveyor_edge_ai",
+      "title": "Conveyor Edge AI",
+      "created_at": "2026-08-16T11:30:42Z",
+      "url": "https://github.com/ZawLwinHtoo/conveyor_edge_ai",
+      "description": "Computer vision and detection monitoring."
+    },
+    {
+      "name": "rescura-sync",
+      "title": "Rescura Sync",
+      "created_at": "2026-08-06T13:38:30Z",
+      "url": "https://github.com/ZawLwinHtoo/rescura-sync",
+      "description": "Humanitarian logistics and disaster dispatch."
+    }
+  ]
+}

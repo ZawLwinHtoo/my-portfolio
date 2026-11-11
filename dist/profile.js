@@ -14,6 +14,7 @@
   for(const item of profile.projectExperience||[]){const row=element('article');row.append(element('h4','',item.title),element('p','',item.description));if(typeof item.url==='string'&&item.url.startsWith('https://github.com/ZawLwinHtoo/')){const a=element('a','','Review project ↗');a.href=item.url;a.target='_blank';a.rel='noopener noreferrer';row.append(a);}experience.append(row);}
   const emails=document.getElementById('profile-emails');emails.replaceChildren();for(const email of profile.emails||[]){if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))continue;const a=element('a','',email);a.href='mailto:'+email;emails.append(a);}
   if(/^\d{4}-\d{2}-\d{2}$/.test(profile.birthDate||'')){const b=document.getElementById('profile-birthday');b.dateTime=profile.birthDate;b.textContent=new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(profile.birthDate+'T00:00:00Z'));document.getElementById('profile-age').textContent=` · ${ageOn(profile.birthDate,now,zone)} years old`;}
+  window.dispatchEvent(new CustomEvent('portfolio:profile',{detail:profile}));
   document.getElementById('profile-clock').textContent=new Intl.DateTimeFormat('en-GB',{timeZone:zone,hour:'2-digit',minute:'2-digit',timeZoneName:'short'}).format(now);
  }
  function valid(p){return p&&typeof p.name==='string'&&Array.isArray(p.education)&&Array.isArray(p.emails)&&Array.isArray(p.projectExperience);}
