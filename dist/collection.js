@@ -27,11 +27,10 @@
  }
  reducedMotion.addEventListener('change',()=>{if(reducedMotion.matches)alignSelected(false);});
  document.addEventListener('visibilitychange',()=>{if(document.hidden)alignSelected(false);});
+ function projectKind(p){const n=p.name.toLowerCase();if(n.includes('lannpya')||n.includes('parking')||n.includes('rescura'))return 'routes';if(n.includes('conveyor'))return 'vision';if(n.includes('whiteboard')||n.includes('colladraw'))return 'network';if(n.includes('menu')||n.includes('web'))return 'interface';return 'code';}
+ function graphic(p,small=false){const kind=projectKind(p),art=element('div',`project-art art-${kind}${small?' art-small':''}`);art.setAttribute('aria-hidden','true');const top=element('div','art-top');top.append(element('span','',p.language.toUpperCase()),element('span','','PUBLIC REPOSITORY'));const motif=element('div','art-motif');for(let i=0;i<5;i++)motif.append(element('i'));const bottom=element('div','art-bottom');bottom.append(element('span','',p.title),element('span','','↗'));art.append(top,motif,bottom);return art;}
  function makeCard(p){
-   const card=element('article','collection-card'),visual=link(p.url,'','collection-visual');visual.setAttribute('aria-label',`View ${p.title} source`);
-   const fallback=sourceVisual(p);visual.append(fallback);
-   const image=p.image&&validUrl(p.image);
-   if(image){const img=new Image();img.loading='lazy';img.style.opacity='0';img.alt=p.imageLabel||`${p.title} project cover`;img.onload=()=>{fallback.hidden=true;img.style.opacity='1';};img.onerror=()=>{img.remove();visual.querySelector('.image-caption')?.remove();fallback.hidden=false;};img.src=image;visual.append(img);visual.append(element('span','image-caption',p.imageLabel||'Project cover from the repository'));}
+   const card=element('article','collection-card'),visual=link(p.url,'','collection-visual');visual.setAttribute('aria-label',`View ${p.title} source`);visual.append(graphic(p));
    const copy=element('div','collection-copy'),meta=element('div','collection-meta');meta.append(element('span','',p.language),element('span','',p.fork?'Fork':'Original repository'));
    copy.append(meta,element('h3','',p.title),element('p','',p.description),link(p.url,'View repository ↗'));
    const homepage=validUrl(p.homepage);if(p.homepage&&homepage)copy.append(link(homepage,'Project website ↗'));
@@ -42,6 +41,7 @@
   selectedName=name;
   const center=grid.querySelector('.still-center');if(!center)return;
   const projectCard=makeCard(p),story=grid.querySelector('.studio-story');
+  const ringFeature=grid.querySelector('.ring-feature');if(ringFeature){ringFeature.replaceChildren(graphic(p,true),element('span','ring-feature-caption','SELECT A PROJECT'));}
   const copy=projectCard.querySelector('.collection-copy');
   center.replaceChildren(projectCard);
   if(story){
@@ -58,7 +58,7 @@
   alignSelected(fade);
  }
  function placeNodes(){
-  const mobile=window.innerWidth<=900;rx=grid.clientWidth*(mobile?.38:.245);ry=mobile?157:245;
+  const mobile=window.innerWidth<=540;rx=grid.clientWidth*(mobile?.37:.385);ry=mobile?145:190;
   grid.style.setProperty('--ring-rx',rx+'px');grid.style.setProperty('--ring-ry',ry+'px');paintRing();
  }
  function render(){
@@ -73,11 +73,12 @@
   document.getElementById('collection-count').textContent=`${visible.length} of ${projects.length} public repositories`;document.getElementById('collection-empty').hidden=visible.length!==0;
   if(!visible.length){grid.hidden=true;return;}grid.hidden=false;
   const track=element('div','still-track');track.setAttribute('aria-hidden','true');grid.append(track);
+  const feature=element('div','ring-feature');feature.setAttribute('aria-hidden','true');grid.append(feature);
   const marker=element('div','ring-marker','SELECTED PROJECT');marker.setAttribute('aria-hidden','true');grid.append(marker);
   const story=element('aside','studio-story');story.setAttribute('aria-label','Selected project details');grid.append(story);
   const center=element('div','still-center');grid.append(center);
   for(const p of pageItems){const button=element('button','still-node');button.type='button';button.dataset.name=p.name;button.dataset.order=String(pageItems.indexOf(p)+1).padStart(2,'0');button.setAttribute('aria-label',`Show ${p.title}`);button.setAttribute('aria-pressed','false');
-   const thumb=element('span','still-thumb',p.language==='JavaScript'?'JS':p.language==='Python'?'Py':p.language==='Other'?'Git':p.language);const image=p.image&&validUrl(p.image);if(image){const img=new Image();img.alt='';img.loading='lazy';img.onerror=()=>img.remove();img.src=image;thumb.append(img);}button.append(thumb,element('span','still-label',p.title));button.addEventListener('click',()=>choose(p.name));grid.append(button);
+   const thumb=element('span',`still-thumb thumb-${projectKind(p)}`);const icon=element('span','thumb-symbol',({routes:'↗',vision:'◉',network:'✣',interface:'▦',code:'⌘'})[projectKind(p)]);thumb.append(icon);button.append(thumb,element('span','still-label',p.title));button.addEventListener('click',()=>choose(p.name));grid.append(button);
   }
   const controls=element('div','still-controls');const previous=element('button','','←'),next=element('button','','→');previous.type=next.type='button';previous.setAttribute('aria-label','Previous project');next.setAttribute('aria-label','Next project');
   function step(offset){const idx=visible.findIndex(p=>p.name===selectedName),target=visible[(idx+offset+visible.length)%visible.length];const targetPage=Math.floor(visible.indexOf(target)/pageSize);if(targetPage!==ringPage){ringPage=targetPage;selectedName=target.name;render();}else choose(target.name);}
