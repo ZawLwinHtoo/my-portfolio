@@ -28,7 +28,19 @@
  reducedMotion.addEventListener('change',()=>{if(reducedMotion.matches)alignSelected(false);});
  document.addEventListener('visibilitychange',()=>{if(document.hidden)alignSelected(false);});
  function projectKind(p){const n=p.name.toLowerCase();if(n.includes('lannpya')||n.includes('parking')||n.includes('rescura'))return 'routes';if(n.includes('conveyor'))return 'vision';if(n.includes('whiteboard')||n.includes('colladraw'))return 'network';if(n.includes('menu')||n.includes('web'))return 'interface';return 'code';}
- function graphic(p,small=false){const kind=projectKind(p),art=element('div',`project-art art-${kind}${small?' art-small':''}`);art.setAttribute('aria-hidden','true');const top=element('div','art-top');top.append(element('span','',p.language.toUpperCase()),element('span','','PUBLIC REPOSITORY'));const motif=element('div','art-motif');for(let i=0;i<5;i++)motif.append(element('i'));const bottom=element('div','art-bottom');bottom.append(element('span','',p.title),element('span','','↗'));art.append(top,motif,bottom);return art;}
+ function graphic(p,small=false){
+  const kind=projectKind(p),art=element('div',`project-art art-${kind}${small?' art-small':''}`);art.setAttribute('aria-hidden','true');
+  let hash=0;for(const c of p.name)hash=(hash*31+c.charCodeAt(0))>>>0;
+  art.style.setProperty('--project-hue',String(145+(hash%95)));
+  const top=element('div','art-top');top.append(element('span','','SOURCE / '+p.language.toUpperCase()),element('span','',p.fork?'FORK':'PUBLIC REPOSITORY'));
+  const body=element('div','repo-art-body');
+  const image=p.image&&validUrl(p.image);
+  if(image){const img=new Image();img.className='repo-art-image';img.alt='';img.onload=()=>body.prepend(img);img.src=image;}
+  const contents=element('div','repo-art-files');contents.append(element('span','repo-art-label','IN THIS REPOSITORY'));
+  const files=(Array.isArray(p.files)?p.files:[]).filter(f=>!String(f).startsWith('.')).slice(0,small?2:4);
+  if(files.length)files.forEach(f=>contents.append(element('span','repo-art-file','↳ '+String(f))));else contents.append(element('span','repo-art-file',p.name+'/'));
+  body.append(contents);const bottom=element('div','art-bottom');bottom.append(element('span','',p.title),element('span','','↗'));art.append(top,body,bottom);return art;
+ }
  function makeCard(p){
    const card=element('article','collection-card'),visual=link(p.url,'','collection-visual');visual.setAttribute('aria-label',`View ${p.title} source`);visual.append(graphic(p));
    const copy=element('div','collection-copy'),meta=element('div','collection-meta');meta.append(element('span','',p.language),element('span','',p.fork?'Fork':'Original repository'));
@@ -41,7 +53,7 @@
   selectedName=name;
   const center=grid.querySelector('.still-center');if(!center)return;
   const projectCard=makeCard(p),story=grid.querySelector('.studio-story');
-  const ringFeature=grid.querySelector('.ring-feature');if(ringFeature){ringFeature.replaceChildren(graphic(p,true),element('span','ring-feature-caption','SELECT A PROJECT'));}
+  const ringFeature=grid.querySelector('.ring-feature');if(ringFeature){ringFeature.replaceChildren(graphic(p,true),element('span','ring-feature-caption','SELECTED PROJECT'));}
   const copy=projectCard.querySelector('.collection-copy');
   center.replaceChildren(projectCard);
   if(story){
