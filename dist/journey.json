@@ -1,25 +1,108 @@
 {
   "projects": [
     {
-      "name": "lannpya-ai",
-      "title": "LannPya AI",
-      "created_at": "2026-10-20T19:08:24Z",
-      "url": "https://github.com/ZawLwinHtoo/lannpya-ai",
-      "description": "Last-mile delivery workflows and backend systems."
+      "name": "Backup-Programs",
+      "title": "Backup Programs",
+      "created_at": "2023-05-11T14:31:16Z",
+      "url": "https://github.com/ZawLwinHtoo/Backup-Programs",
+      "description": "Explore the source and project files in the Backup-Programs repository.",
+      "fork": false
+    },
+    {
+      "name": "colladraw",
+      "title": "CollabDraw",
+      "created_at": "2026-09-03T05:22:53Z",
+      "url": "https://github.com/ZawLwinHtoo/colladraw",
+      "description": "A shared whiteboard and Draw & Guess game using WebSockets, Redis Pub/Sub, and two FastAPI nodes.",
+      "fork": false
     },
     {
       "name": "conveyor_edge_ai",
       "title": "Conveyor Edge AI",
       "created_at": "2026-08-16T11:30:42Z",
       "url": "https://github.com/ZawLwinHtoo/conveyor_edge_ai",
-      "description": "Computer vision and detection monitoring."
+      "description": "Camera-based conveyor defect detection with YOLO, socket alerts, and a Streamlit monitoring dashboard.",
+      "fork": false
+    },
+    {
+      "name": "distributed-whiteboard",
+      "title": "Distributed Whiteboard",
+      "created_at": "2026-08-14T17:56:45Z",
+      "url": "https://github.com/ZawLwinHtoo/distributed-whiteboard",
+      "description": "Explore the source and project files in the distributed-whiteboard repository.",
+      "fork": false
+    },
+    {
+      "name": "lannpya-ai",
+      "title": "LannPya AI",
+      "created_at": "2026-10-20T19:08:24Z",
+      "url": "https://github.com/ZawLwinHtoo/lannpya-ai",
+      "description": "Delivery middleware for Myanmar merchants and couriers: order parsing, dispatcher review, buyer confirmation, and rider queues.",
+      "fork": false
+    },
+    {
+      "name": "menu-maker",
+      "title": "Menu Maker",
+      "created_at": "2026-10-18T06:45:30Z",
+      "url": "https://github.com/ZawLwinHtoo/menu-maker",
+      "description": "A menu creation and management application.",
+      "fork": false
+    },
+    {
+      "name": "NCC-",
+      "title": "NCC",
+      "created_at": "2021-06-20T05:17:52Z",
+      "url": "https://github.com/ZawLwinHtoo/NCC-",
+      "description": "Config files for my GitHub profile.",
+      "fork": false
+    },
+    {
+      "name": "parking-management-system",
+      "title": "Parking Management",
+      "created_at": "2025-07-22T04:39:26Z",
+      "url": "https://github.com/ZawLwinHtoo/parking-management-system",
+      "description": "Explore the source and project files in the parking-management-system repository.",
+      "fork": false
     },
     {
       "name": "rescura-sync",
       "title": "Rescura Sync",
       "created_at": "2026-08-06T13:38:30Z",
       "url": "https://github.com/ZawLwinHtoo/rescura-sync",
-      "description": "Humanitarian logistics and disaster dispatch."
+      "description": "A disaster dispatch project combining disaster alerts, relief-supply estimates, logistics planning, and reports.",
+      "fork": false
+    },
+    {
+      "name": "sce-release-management",
+      "title": "Release Management",
+      "created_at": "2026-09-08T16:18:58Z",
+      "url": "https://github.com/ZawLwinHtoo/sce-release-management",
+      "description": "Automated tests, semantic versioning, changelog generation, and GitHub releases.",
+      "fork": false
+    },
+    {
+      "name": "SEM2-Web-Pj-",
+      "title": "Semester 2 / Web",
+      "created_at": "2023-12-10T06:11:27Z",
+      "url": "https://github.com/ZawLwinHtoo/SEM2-Web-Pj-",
+      "description": "Explore the source and project files in the SEM2-Web-Pj- repository.",
+      "fork": false
+    },
+    {
+      "name": "Sem7_CPP_Project",
+      "title": "Semester 7 / C++",
+      "created_at": "2026-02-21T13:25:12Z",
+      "url": "https://github.com/ZawLwinHtoo/Sem7_CPP_Project",
+      "description": "Explore the source and project files in the Sem7_CPP_Project repository.",
+      "fork": false
+    },
+    {
+      "name": "swot",
+      "title": "SWOT",
+      "created_at": "2025-07-28T18:51:31Z",
+      "url": "https://github.com/ZawLwinHtoo/swot",
+      "description": "Identifies academic email addresses and domains to help verify eligibility for academic discounts.",
+      "fork": true
     }
   ]
 }

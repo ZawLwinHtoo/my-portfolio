@@ -7,6 +7,7 @@
  function validUrl(value){try{const u=new URL(value,location.href);return u.protocol==='https:'||u.origin===location.origin?u.href:null;}catch{return null;}}
  function validRepo(p){return p&&typeof p.name==='string'&&typeof p.description==='string'&&p.url===`https://github.com/${owner}/${p.name}`&&typeof p.language==='string';}
  try{const cached=JSON.parse(localStorage.getItem(cacheKey));if(cached&&Number.isFinite(cached.time)&&Array.isArray(cached.items)&&cached.items.every(validRepo)){projects=cached.items;lastSync=cached.items.some(p=>!p.created_at)?0:cached.time;}}catch{}
+ window.portfolioRepositoryState={items:projects,source:lastSync?'cached':'snapshot'};
  function element(tag,cls,text){const el=document.createElement(tag);if(cls)el.className=cls;if(text)el.textContent=text;return el;}
  function link(url,label,cls){const el=element('a',cls,label);el.href=url;el.target='_blank';el.rel='noopener noreferrer';return el;}
  function sourceVisual(p){const box=element('div','file-preview');box.append(element('span','file-heading',p.name+' /'));const files=Array.isArray(p.files)&&p.files.length?p.files:[`Branch: ${p.branch||'main'}`,`Language: ${p.language}`,p.fork?'Forked repository':'Original public repository','Open GitHub to explore the source'];files.slice(0,7).forEach(file=>box.append(element('span','',String(file))));return box;}
@@ -117,8 +118,8 @@
    const missing=next.filter(p=>!p.files.length);
    for(let i=0;i<missing.length;i+=3)await Promise.all(missing.slice(i,i+3).map(async p=>{try{const files=await getJson(`https://api.github.com/repos/${owner}/${encodeURIComponent(p.name)}/contents`);if(Array.isArray(files))p.files=files.filter(f=>!f.name.startsWith('.')).slice(0,7).map(f=>f.name+(f.type==='dir'?'/':''));}catch{}}));
    projects=next;lastSync=Date.now();try{localStorage.setItem(cacheKey,JSON.stringify({time:lastSync,items:projects}));}catch{}
-   render();window.dispatchEvent(new CustomEvent('portfolio:repositories',{detail:projects}));sync.textContent='Up to date with public GitHub repositories';
-  }catch{sync.textContent='Showing saved projects · GitHub is temporarily unavailable';}
+   window.portfolioRepositoryState={items:projects,source:'live'};render();window.dispatchEvent(new CustomEvent('portfolio:repositories',{detail:projects}));sync.textContent='Up to date with public GitHub repositories';
+  }catch{sync.textContent='Showing saved projects · GitHub is temporarily unavailable';window.dispatchEvent(new CustomEvent('portfolio:repository-status',{detail:'offline'}));}
   finally{busy=false;refresh.disabled=false;refresh.textContent='Refresh projects ↻';}
  }
  document.querySelectorAll('[data-lens]').forEach(button=>button.addEventListener('click',()=>{lens=button.dataset.lens;ringPage=0;search.value='';language.value='';document.querySelectorAll('[data-lens]').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));render();}));
