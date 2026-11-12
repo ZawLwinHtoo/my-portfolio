@@ -10,7 +10,8 @@
  function element(tag,cls,text){const el=document.createElement(tag);if(cls)el.className=cls;if(text)el.textContent=text;return el;}
  function link(url,label,cls){const el=element('a',cls,label);el.href=url;el.target='_blank';el.rel='noopener noreferrer';return el;}
  function sourceVisual(p){const box=element('div','file-preview');box.append(element('span','file-heading',p.name+' /'));const files=Array.isArray(p.files)&&p.files.length?p.files:[`Branch: ${p.branch||'main'}`,`Language: ${p.language}`,p.fork?'Forked repository':'Original public repository','Open GitHub to explore the source'];files.slice(0,7).forEach(file=>box.append(element('span','',String(file))));return box;}
- let selectedName='lannpya-ai',visible=[],ringPage=0;
+ let selectedName='lannpya-ai',visible=[],ringPage=0,lens='all';
+ function lensMatch(p){const x=`${p.name} ${p.title} ${p.description} ${(p.files||[]).join(' ')}`.toLowerCase();return lens==='all'||(lens==='backend'&&/backend|api|server|dispatch|delivery|parking|logistics|data/.test(x))||(lens==='realtime'&&/real.time|websocket|whiteboard|collab|redis|shared/.test(x))||(lens==='vision'&&/vision|yolo|opencv|detect|camera|conveyor/.test(x))||(lens==='web'&&/web|frontend|interface|menu|html|css/.test(x));}
  let ringAngle=0,orbitFrame=0,rx=0,ry=0;
  const reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
  function paintRing(){const nodes=[...grid.querySelectorAll('.still-node')];nodes.forEach((node,i)=>{const angle=(-90+i*360/nodes.length+ringAngle)*Math.PI/180;node.style.transform=`translate3d(${Math.cos(angle)*rx}px,${Math.sin(angle)*ry}px,0)`;});}
@@ -76,7 +77,7 @@
  function render(){
   const query=search.value.trim().toLowerCase(),lang=language.value;
   const values=[...new Set(projects.map(p=>p.language))].sort();language.replaceChildren(new Option('All languages',''),...values.map(v=>new Option(v,v)));language.value=values.includes(lang)?lang:'';
-  visible=projects.filter(p=>(!language.value||p.language===language.value)&&`${p.title} ${p.name} ${p.description} ${p.language}`.toLowerCase().includes(query));
+  visible=projects.filter(p=>lensMatch(p)&&(!language.value||p.language===language.value)&&`${p.title} ${p.name} ${p.description} ${p.language}`.toLowerCase().includes(query));
   // Keep a readable ring as the collection grows. Extra projects use further pages.
   const pageSize=visible.length<=16?16:12,pages=Math.max(1,Math.ceil(visible.length/pageSize));ringPage=Math.min(ringPage,pages-1);
   const pageItems=visible.slice(ringPage*pageSize,(ringPage+1)*pageSize);
@@ -120,6 +121,7 @@
   }catch{sync.textContent='Showing saved projects · GitHub is temporarily unavailable';}
   finally{busy=false;refresh.disabled=false;refresh.textContent='Refresh projects ↻';}
  }
+ document.querySelectorAll('[data-lens]').forEach(button=>button.addEventListener('click',()=>{lens=button.dataset.lens;ringPage=0;search.value='';language.value='';document.querySelectorAll('[data-lens]').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));render();}));
  search.addEventListener('input',render);language.addEventListener('change',render);refresh.addEventListener('click',()=>update(true));document.addEventListener('visibilitychange',()=>{if(!document.hidden)update();});
  render();if(lastSync)sync.textContent='Showing recently synced GitHub projects';update();
  setInterval(()=>{if(!document.hidden)update();},60000);
