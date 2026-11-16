@@ -33,7 +33,7 @@
  function graphic(p,small=false){
   const kind=projectKind(p),art=element('div',`project-art art-${kind}${small?' art-small':''}`);art.setAttribute('aria-hidden','true');
   let hash=0;for(const c of p.name)hash=(hash*31+c.charCodeAt(0))>>>0;
-  art.style.setProperty('--project-hue',String(145+(hash%95)));
+  art.style.setProperty('--project-hue',String(225+(hash%45)));
   const top=element('div','art-top');top.append(element('span','','SOURCE / '+p.language.toUpperCase()),element('span','',p.fork?'FORK':'PUBLIC REPOSITORY'));
   const body=element('div','repo-art-body');
   const image=p.image&&validUrl(p.image);

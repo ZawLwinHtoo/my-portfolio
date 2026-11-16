@@ -3,7 +3,7 @@
  const studio=document.getElementById('drawing-studio'),status=document.getElementById('draw-status'),hint=document.getElementById('canvas-invitation');
  const undo=document.getElementById('draw-undo'),redo=document.getElementById('draw-redo');
  const key='zlh-collabdraw-sketch-v1',limit=100;
- let scene=[],past=[],future=[],active=null,pointer=null,color='#243728',tool='pen',weight=6,width=1,height=1,frame=0;
+ let scene=[],past=[],future=[],active=null,pointer=null,color='#272536',tool='pen',weight=6,width=1,height=1,frame=0;
  function valid(item){return item&&['pen','rect','ellipse','note'].includes(item.type)&&/^#[0-9a-f]{6}$/i.test(item.color)&&Number.isFinite(item.width)&&item.width>0&&item.width<=11&&Array.isArray(item.points)&&item.points.length<=1500&&item.points.every(p=>Array.isArray(p)&&p.length===2&&p.every(n=>Number.isFinite(n)&&n>=0&&n<=1))&&item.points.length>0&&(item.type!=='note'||typeof item.text==='string'&&item.text.length<=80);}
  try{const saved=JSON.parse(localStorage.getItem(key));if(Array.isArray(saved)&&saved.length<=limit&&saved.every(valid))scene=saved;}catch{}
  function announce(text){status.textContent=text;}
@@ -17,7 +17,7 @@
   else if(item.type==='note'){const [x,y]=points[0],w=width*.34,h=height*.33;ctx.fillStyle='#f0e8b5';ctx.fillRect(x,y,w,h);ctx.fillStyle=item.color;ctx.font=`${Math.max(11,width*.017)}px sans-serif`;let line='',row=0;for(const char of item.text){if(ctx.measureText(line+char).width>w-width*.03&&line){ctx.fillText(line,x+width*.014,y+height*.055+row*height*.045);row++;line=char;}else line+=char;}ctx.fillText(line,x+width*.014,y+height*.055+row*height*.045);}
   else{const a=points[0],b=points[points.length-1];ctx.beginPath();if(item.type==='rect')ctx.rect(a[0],a[1],b[0]-a[0],b[1]-a[1]);else ctx.ellipse((a[0]+b[0])/2,(a[1]+b[1])/2,Math.abs(a[0]-b[0])/2,Math.abs(a[1]-b[1])/2,0,0,Math.PI*2);ctx.stroke();}
  }
- function paint(){frame=0;ctx.clearRect(0,0,width,height);ctx.fillStyle='#faf9f1';ctx.fillRect(0,0,width,height);ctx.fillStyle='#b4bea644';for(let x=16;x<width;x+=22)for(let y=16;y<height;y+=22){ctx.beginPath();ctx.arc(x,y,.65,0,Math.PI*2);ctx.fill();}scene.forEach(draw);if(active)draw(active);controls();}
+ function paint(){frame=0;ctx.clearRect(0,0,width,height);ctx.fillStyle='#faf9f1';ctx.fillRect(0,0,width,height);ctx.fillStyle='#a8a8bc44';for(let x=16;x<width;x+=22)for(let y=16;y<height;y+=22){ctx.beginPath();ctx.arc(x,y,.65,0,Math.PI*2);ctx.fill();}scene.forEach(draw);if(active)draw(active);controls();}
  function requestPaint(){if(!frame)frame=requestAnimationFrame(paint);}
  function resize(){width=canvas.clientWidth;height=canvas.clientHeight;const ratio=Math.min(window.devicePixelRatio||1,2);canvas.width=Math.round(width*ratio);canvas.height=Math.round(height*ratio);ctx.setTransform(ratio,0,0,ratio,0,0);paint();}
  function point(event){const r=canvas.getBoundingClientRect();return [Math.max(0,Math.min(1,(event.clientX-r.left)/r.width)),Math.max(0,Math.min(1,(event.clientY-r.top)/r.height))];}
