@@ -14,7 +14,6 @@
       "Alembic"
     ],
     "repo": "https://github.com/ZawLwinHtoo/lannpya-ai",
-    "video": "",
     "demo": "",
     "status": "Local prototype \u00b7 AI enrichment mocked"
   },
@@ -34,7 +33,6 @@
       "Docker"
     ],
     "repo": "https://github.com/ZawLwinHtoo/colladraw",
-    "video": "",
     "demo": "",
     "status": "Academic team project"
   },
@@ -53,7 +51,6 @@
       "Tailwind CSS"
     ],
     "repo": "https://github.com/NaxxOre/Midnight-Delivery",
-    "video": "",
     "demo": "",
     "status": "Team project \u00b7 Original repository by NaxxOre"
   },
@@ -63,11 +60,10 @@
     "category": "Featured project",
     "tagline": "A closer look is coming.",
     "problem": "Project brief coming soon.",
-    "solution": "Technical overview will accompany the walkthrough.",
+    "solution": "Technical overview coming soon.",
     "impact": "Impact summary will be added with the project details.",
     "stack": [],
     "repo": "",
-    "video": "",
     "demo": "",
     "status": "Project details coming soon"
   }

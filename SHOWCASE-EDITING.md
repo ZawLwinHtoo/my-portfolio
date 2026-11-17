@@ -1,18 +1,7 @@
-# Featured showcase content
+# Product showcase
 
-The site remains static HTML/CSS/JavaScript with the existing anchor routes. The dynamic repository browser and Three.js explorer are preserved inside the expandable engineering collection.
+The site uses the existing HTML/CSS/JavaScript stack and anchor routes. Featured projects are compact editorial sections without walkthrough videos, video placeholders, or play controls.
 
-## Add walkthroughs
+Edit project stories in `dist/index.html`, with matching editorial reference data in `dist/featured-projects.json`. Layout is in `dist/product-showcase.css`. The expandable engineering collection retains the live repository browser and Three.js explorer.
 
-1. Place MP4 exports in `dist/videos/` (e.g. `lannpya.mp4`). Use H.264 video/AAC audio for broad compatibility.
-2. Set the matching `video` field in `dist/featured-projects.json` to `videos/lannpya.mp4`.
-3. Optionally set `demo` to a verified public HTTPS demo URL.
-4. The video control automatically enables when a video is configured. No fake playable video or invented demo link is shown before then.
-
-The 16:9 posters are in `dist/posters/`. Video assets are loaded only when requested. `product-showcase.js` pauses other walkthroughs when one starts.
-
-## Editorial content
-
-The rendered copy lives in `dist/index.html`. `featured-projects.json` holds video/demo configuration and a matching editorial reference. Update both when changing editorial text.
-
-SEED-SHIELD still needs its brief, stack, impact and source URL. LannPya and CollabDraw descriptions were checked against their public READMEs; business impact describes intended value, not measured traction. Midnight-Delivery is credited as a team project with the original NaxxOre repository. ASEAN DSE 2026 recognition uses the owner's supplied wording and is not attributed to a particular project.
+SEED-SHIELD still needs its brief, stack, impact and repository URL. Midnight-Delivery is credited as a team project and links to the original NaxxOre repository. Business-impact copy describes intended value; no measured traction is asserted. ASEAN DSE 2026 recognition uses the owner's supplied wording.
