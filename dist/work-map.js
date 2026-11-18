@@ -10,10 +10,11 @@
   heroAside.replaceChildren();
   const model=document.createElement('div');model.className='hero-model';model.dataset.heroScene='';model.setAttribute('aria-label','Interactive three-dimensional model representing architecture, insight, and outcome');
   const label=document.createElement('p');label.className='model-label';label.textContent='SYSTEMS / INSIGHT / DELIVERY';
-  const caption=document.createElement('div');caption.className='model-caption';caption.innerHTML='<b>Ideas, made tangible.</b><span>Move your cursor to explore the model.</span>';
+  const caption=document.createElement('div');caption.className='model-caption';caption.innerHTML='<b>Ideas, made tangible.</b><span>Scroll to disassemble. Move your cursor to explore.</span>';
+  const controls=document.createElement('div');controls.className='model-controls';controls.setAttribute('aria-label','Visual system controls');controls.innerHTML='<span>VISUAL SYSTEM</span><div role="group" aria-label="Accent colour"><button type="button" data-scene-accent="violet" aria-pressed="true">Violet</button><button type="button" data-scene-accent="blue" aria-pressed="false">Blue</button><button type="button" data-scene-accent="coral" aria-pressed="false">Coral</button></div><div role="group" aria-label="Surface material"><button type="button" data-scene-material="glass" aria-pressed="true">Glass</button><button type="button" data-scene-material="solid" aria-pressed="false">Solid</button></div><button type="button" class="parts-toggle" data-scene-parts="true" aria-pressed="true">Parts: on</button>';
   const note=document.createElement('p');note.textContent='Software development projects spanning Python backends, real-time systems, and applied computer vision.';
   const link=document.createElement('a');link.className='text-link';link.href='#work';link.innerHTML='Explore my projects <span>↓</span>';
-  model.append(label,caption);heroAside.append(model,note,link);
+  model.append(label,caption,controls);heroAside.append(model,note,link);
   import('./hero-scene.js?v=41').catch(error=>console.warn('Hero 3D unavailable.',error));
  }
 })();
