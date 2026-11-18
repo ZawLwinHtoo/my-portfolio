@@ -1,4 +1,24 @@
 (() => {
+ const sheet=document.createElement('link');sheet.rel='stylesheet';sheet.href='refined-3d.css?v=41';document.head.append(sheet);
+ const hero=document.querySelector('.hero');const heroIntro=hero?.querySelector('.hero-grid>div:first-of-type');const heroAside=hero?.querySelector('.hero-aside');
+ if(hero&&heroIntro&&heroAside&&!hero.querySelector('[data-hero-scene]')){
+  heroIntro.classList.add('hero-intro');
+  const title=heroIntro.querySelector('h1');
+  const statement=document.createElement('p');statement.className='hero-statement';statement.innerHTML='An AI-native product engineer bridging <b>scalable technical architecture</b> with <b>viable business models.</b>';
+  title?.insertAdjacentElement('afterend',statement);
+  const mainAction=heroIntro.querySelector('.hero-actions .button');if(mainAction)mainAction.innerHTML='Explore the work <span>↘</span>';
+  heroAside.replaceChildren();
+  const model=document.createElement('div');model.className='hero-model';model.dataset.heroScene='';model.setAttribute('aria-label','Interactive three-dimensional model representing architecture, insight, and outcome');
+  const label=document.createElement('p');label.className='model-label';label.textContent='SYSTEMS / INSIGHT / DELIVERY';
+  const caption=document.createElement('div');caption.className='model-caption';caption.innerHTML='<b>Ideas, made tangible.</b><span>Move your cursor to explore the model.</span>';
+  const note=document.createElement('p');note.textContent='Software development projects spanning Python backends, real-time systems, and applied computer vision.';
+  const link=document.createElement('a');link.className='text-link';link.href='#work';link.innerHTML='Explore my projects <span>↓</span>';
+  model.append(label,caption);heroAside.append(model,note,link);
+  import('./hero-scene.js?v=41').catch(error=>console.warn('Hero 3D unavailable.',error));
+ }
+})();
+
+(() => {
  const host=document.querySelector('.project-lens');if(!host)return;
  host.classList.add('work-map','unified-explorer');
  const intro=host.querySelector('.lens-copy');intro.querySelector('strong').textContent='Explore my work.';intro.querySelector('p').textContent='Find a project. Select a panel. Explore the source.';
