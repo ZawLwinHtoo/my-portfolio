@@ -48,8 +48,8 @@ export function createProjectScene(stage, onSelect) {
  function setProjects(projects){clearCards();angle=target=0;selected=0;projects.forEach((p,i)=>{
   const group=new THREE.Group(),a=i*Math.PI*2/projects.length;group.position.set(Math.sin(a)*3.55,0,Math.cos(a)*3.55);group.rotation.y=a;
   const glass=new THREE.Mesh(geometry,new THREE.MeshPhysicalMaterial({color:0xc4baff,roughness:.13,metalness:.1,transmission:.55,thickness:.3,ior:1.45,clearcoat:1,envMapIntensity:1.5}));group.add(glass);
-  const tex=texture(p,i),face=new THREE.Mesh(faceGeometry,new THREE.MeshBasicMaterial({map:tex}));face.position.z=.115;group.add(face);
-  const back=new THREE.Mesh(faceGeometry,new THREE.MeshStandardMaterial({map:tex,color:0xaaa3c9,metalness:.2,roughness:.4}));back.rotation.y=Math.PI;back.position.z=-.12;group.add(back);
+  const tex=texture(p,i),face=new THREE.Mesh(faceGeometry,new THREE.MeshBasicMaterial({map:tex,transparent:true,opacity:1}));face.position.z=.115;group.add(face);
+  const back=new THREE.Mesh(faceGeometry,new THREE.MeshStandardMaterial({map:tex,color:0xaaa3c9,metalness:.2,roughness:.4,transparent:true,opacity:.35}));back.rotation.y=Math.PI;back.position.z=-.12;group.add(back);
   // Keep the back material with the glass for explicit disposal on category changes.
   back.userData.disposable=true;
   const edge=new THREE.LineSegments(new THREE.EdgesGeometry(geometry,25),new THREE.LineBasicMaterial({color:0xb9a7ff,transparent:true,opacity:.45}));group.add(edge);carousel.add(group);cards.push({group,glass,face,edge,texture:tex,back});
@@ -59,7 +59,7 @@ export function createProjectScene(stage, onSelect) {
  const observer=new ResizeObserver(resize);observer.observe(stage);
  const visibility=new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;if(visible)wake();else{cancelAnimationFrame(raf);raf=0;}},{rootMargin:'100px'});visibility.observe(stage);
  function draw(now){raf=0;if(lost||!visible||document.hidden)return;const dt=Math.min((now-last)/1000,.05)||.016;last=now;const moving=Math.abs(target-angle)>.0005;angle=reduced.matches||paused?target:THREE.MathUtils.damp(angle,target,5,dt);carousel.rotation.y=angle;
-  cards.forEach((c,i)=>{const active=i===selected;const scale=active?1.08:1;c.group.scale.setScalar(reduced.matches||paused?scale:THREE.MathUtils.damp(c.group.scale.x,scale,7,dt));c.group.position.y=THREE.MathUtils.damp(c.group.position.y,active?.22:0,7,dt);c.edge.material.opacity=active?.95:.32;c.glass.material.emissive.setHex(active?0x292041:0x000000);});
+  cards.forEach((c,i)=>{const active=i===selected;const scale=active?1.17:.78;c.group.scale.setScalar(reduced.matches||paused?scale:THREE.MathUtils.damp(c.group.scale.x,scale,7,dt));c.group.position.y=THREE.MathUtils.damp(c.group.position.y,active?.35:0,7,dt);c.edge.material.opacity=active?.98:.14;c.face.material.opacity=active?1:.26;c.back.material.opacity=active?.42:.07;c.glass.material.opacity=active?1:.3;c.glass.material.transparent=!active;c.glass.material.emissive.setHex(active?0x292041:0x000000);});
   const distance=camera.aspect<1?19:camera.aspect<1.6?16:13.7;cameraTarget.set(reduced.matches||paused?0:pointerX*.45,5.7,distance);camera.position.lerp(cameraTarget,reduced.matches||paused?1:.12);camera.lookAt(0,-.2,0);renderer.render(scene,camera);
   if(moving||camera.position.distanceTo(cameraTarget)>.002||cards.some((c,i)=>Math.abs(c.group.scale.x-(i===selected?1.08:1))>.001))raf=requestAnimationFrame(draw);
  }

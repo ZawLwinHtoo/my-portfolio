@@ -6,3 +6,7 @@
 @media(max-width:600px){.hero{padding-top:28px}.hero-model{height:315px;border-radius:21px}.model-label{top:17px;left:18px;font-size:7px}.model-caption{left:18px;right:18px;bottom:17px}.model-caption b{font-size:14px}.model-caption span{font-size:8px;max-width:128px}.hero-aside>p{margin-left:0}.hero-aside>.text-link{margin-left:0}.hero-statement{font-size:13px}.achievement{margin-top:6px}}
 @media(max-width:600px){.model-controls{left:18px;right:18px;bottom:56px;gap:4px}.model-controls>span{display:none}.model-controls button{font-size:7px;padding:5px 6px}.model-controls .parts-toggle{margin-left:0}}
 @media(prefers-reduced-motion:reduce){.hero-model{background:linear-gradient(145deg,#302c4b,#161421)}}
+
+/* Refined hero composition: readable faces first, effect second. */
+.hero-model{height:400px;background:radial-gradient(circle at 50% 37%,rgba(147,126,240,.17),transparent 39%),linear-gradient(145deg,rgba(42,38,69,.98),rgba(15,15,26,.98) 69%);box-shadow:0 26px 70px rgba(0,0,0,.3),inset 0 1px rgba(255,255,255,.16)}
+.hero-model:before{background:linear-gradient(120deg,rgba(255,255,255,.08),transparent 23%,transparent 64%,rgba(160,144,255,.07)),repeating-linear-gradient(90deg,rgba(232,226,255,.018) 0 1px,transparent 1px 44px)}
