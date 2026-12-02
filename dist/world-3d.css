@@ -1,0 +1,713 @@
+/* Full-viewport 3D Architectural Portfolio Environment */
+html {
+  overflow-x: clip;
+  max-width: 100%;
+}
+
+body.world-active {
+  background: #090811;
+  overflow-x: clip;
+  max-width: 100%;
+  padding-bottom: 104px;
+}
+
+body.world-active.world-dragging,
+body.world-active.world-dragging * {
+  cursor: grabbing !important;
+  user-select: none;
+}
+
+.world-canvas-host {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.world-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Let drag-orbit pass through empty space while keeping UI glass interactive */
+body.world-active main,
+body.world-active .wrap,
+body.world-active .hero-grid,
+body.world-active .hero-aside {
+  position: relative;
+  z-index: 2;
+  pointer-events: none;
+  max-width: 100%;
+}
+
+body.world-active .nav,
+body.world-active .nav a,
+body.world-active main a,
+body.world-active main button,
+body.world-active main input,
+body.world-active main select,
+body.world-active main summary,
+body.world-active .glass-interactive,
+body.world-active .world-dock,
+body.world-active .social-footer {
+  pointer-events: auto;
+}
+
+/* Ensure scroll-reveal never hides stations mid-flight */
+body.world-active .reveal-ready {
+  opacity: 1 !important;
+  transform: none !important;
+}
+
+/* Fix eyebrow width in flex columns */
+body.world-active .eyebrow {
+  width: fit-content;
+  align-self: flex-start;
+}
+
+/* Header nav polished over 3D world */
+body.world-active .nav {
+  position: sticky;
+  top: 12px;
+  z-index: 20;
+  margin-top: 12px;
+  border-radius: 999px;
+  background: rgba(16, 15, 29, 0.54);
+  border: 1px solid rgba(215, 208, 255, 0.16);
+  backdrop-filter: blur(18px) saturate(145%);
+  -webkit-backdrop-filter: blur(18px) saturate(145%);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
+}
+
+.world-glass {
+  background: linear-gradient(145deg, rgba(24, 22, 42, 0.58), rgba(12, 11, 22, 0.72));
+  border: 1px solid rgba(214, 206, 255, 0.18);
+  border-radius: 22px;
+  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.34), inset 0 1px rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(16px) saturate(140%);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+}
+
+/* Station pacing so scrolling drives smooth 3D flight */
+body.world-active .hero,
+body.world-active .achievement-station,
+body.world-active .collection,
+body.world-active .journey-station,
+body.world-active .contact-station {
+  min-height: 92vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-top: 48px;
+  padding-bottom: 56px;
+}
+
+/* STATION 0: HERO (Text left, 3D Core open right) */
+body.world-active .hero {
+  min-height: calc(100vh - 96px);
+  padding-top: 20px;
+}
+
+body.world-active .hero:before,
+body.world-active .hero:after,
+body.world-active .hero-foot {
+  display: none !important;
+}
+
+body.world-active .hero-grid {
+  grid-template-columns: minmax(0, 500px) minmax(320px, 1fr);
+  gap: 36px;
+  align-items: center;
+  min-height: 520px;
+}
+
+body.world-active .hero-intro {
+  max-width: 500px;
+}
+
+body.world-active .hero-intro h1 {
+  font-size: clamp(46px, 5.2vw, 76px);
+  letter-spacing: -3.2px;
+  margin-bottom: 22px;
+}
+
+body.world-active .hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+body.world-active .hero-actions .button {
+  white-space: nowrap;
+}
+
+body.world-active .hero-aside {
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-height: 460px;
+  padding-top: 290px;
+}
+
+.hero-world-hud {
+  padding: 13px 15px;
+  border-radius: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  margin-top: auto;
+  max-width: 480px;
+  margin-left: auto;
+  width: 100%;
+}
+
+.hero-world-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.hero-world-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font: 600 9px/1 ui-monospace, monospace;
+  letter-spacing: 1.5px;
+  color: #dcd6ff;
+}
+
+.hero-world-badge i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #9e8cff;
+  box-shadow: 0 0 10px rgba(158, 140, 255, 0.9);
+}
+
+.hero-world-hint {
+  font: 500 9px/1 ui-monospace, monospace;
+  color: #aba5cc;
+}
+
+.hero-world-readout {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.hero-world-readout strong {
+  font: 600 14px/1.25 Manrope, sans-serif;
+  color: #f4f1ff;
+}
+
+.hero-world-readout span {
+  font-size: 11px;
+  color: #b7b2d4;
+}
+
+.hero-world-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.hero-world-tabs button {
+  border: 1px solid rgba(230, 224, 255, 0.16);
+  border-radius: 10px;
+  padding: 7px 6px;
+  background: rgba(34, 31, 56, 0.56);
+  color: #cdc8ea;
+  font: 500 10px/1.1 ui-monospace, monospace;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.hero-world-tabs button:hover {
+  border-color: rgba(215, 206, 255, 0.45);
+  color: #fff;
+}
+
+.hero-world-tabs button[aria-pressed='true'] {
+  background: linear-gradient(135deg, #dcd5ff, #b8aef8);
+  color: #19162d;
+  border-color: #f0ecff;
+  font-weight: 600;
+}
+
+/* STATION 1: ASEAN ACHIEVEMENT (Compact left glass card, 3D Trophy open right) */
+body.world-active .achievement {
+  width: 100%;
+  max-width: 470px;
+  margin: 0 auto 0 max(24px, calc((100vw - 1320px) / 2 + 64px));
+  display: grid !important;
+  grid-template-columns: 1fr !important;
+  gap: 14px !important;
+  padding: 24px 26px !important;
+  border-radius: 22px;
+  background: linear-gradient(145deg, rgba(26, 23, 42, 0.56), rgba(12, 11, 22, 0.72));
+  border: 1px solid rgba(246, 207, 116, 0.32);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.34);
+}
+
+body.world-active .achievement-mark {
+  display: none;
+}
+
+body.world-active .achievement-status {
+  width: fit-content;
+  min-width: 0;
+}
+
+/* STATION 2: 3D PROJECT EXHIBITION (Compact top filter bar + clear 3D center + bottom inspector) */
+body.world-active .collection {
+  min-height: 104vh;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 28px;
+  padding-bottom: 108px;
+}
+
+body.world-active .collection-heading {
+  margin-bottom: 0;
+  gap: 18px;
+}
+
+body.world-active .collection-heading h2 {
+  font-size: clamp(28px, 3vw, 38px);
+}
+
+body.world-active .project-lens.unified-explorer {
+  margin: 0;
+  padding: 16px 20px;
+  gap: 12px;
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(145deg, rgba(20, 18, 36, 0.58), rgba(11, 10, 22, 0.72));
+  border: 1px solid rgba(214, 206, 255, 0.18);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+body.world-active .project-lens .lens-orb,
+body.world-active .project-lens .lens-copy p,
+body.world-active .project-lens .lens-choices small,
+body.world-active .project-lens .lens-choices i {
+  display: none;
+}
+
+body.world-active .project-lens .lens-copy {
+  flex-direction: row;
+  align-items: baseline;
+  justify-content: flex-start;
+  gap: 14px;
+}
+
+body.world-active .project-lens .lens-kicker {
+  margin-bottom: 0;
+}
+
+body.world-active .project-lens .lens-copy strong {
+  font-size: 22px;
+}
+
+body.world-active .project-lens .lens-choices {
+  display: flex !important;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+body.world-active .project-lens .lens-choices button {
+  min-height: 0 !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  gap: 8px !important;
+  padding: 7px 12px !important;
+  border-radius: 999px !important;
+}
+
+body.world-active .unified-explorer .collection-controls {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) 175px auto !important;
+  align-items: end !important;
+  gap: 10px !important;
+  margin-top: 0 !important;
+}
+
+body.world-active .unified-explorer .collection-controls label {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin: 0;
+  font-size: 9px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: #b4afd0;
+}
+
+/* Fix search input, language select, and button alignment */
+body.world-active .unified-explorer .collection-controls input,
+body.world-active .unified-explorer .collection-controls select,
+body.world-active .unified-explorer .collection-controls button {
+  margin-top: 0 !important;
+  height: 38px !important;
+  min-height: 38px !important;
+  box-sizing: border-box !important;
+  padding: 0 12px !important;
+  border-radius: 10px !important;
+  border: 1px solid rgba(214, 206, 255, 0.2) !important;
+  background-color: rgba(16, 14, 30, 0.78) !important;
+  color: #f0edff !important;
+  font-size: 12px !important;
+  line-height: normal !important;
+  white-space: nowrap !important;
+}
+
+body.world-active .unified-explorer .collection-controls select {
+  width: 100%;
+  appearance: none !important;
+  -webkit-appearance: none !important;
+  padding-right: 32px !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12' fill='none'%3E%3Cpath d='M2.5 4.5L6 8L9.5 4.5' stroke='%23d6d0ff' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") !important;
+  background-repeat: no-repeat !important;
+  background-position: right 12px center !important;
+  background-size: 12px 12px !important;
+}
+
+body.world-active .unified-explorer .collection-status {
+  margin: 0;
+  font-size: 11px;
+}
+
+/* Wide-open 3D monolith exhibition viewport */
+.arena-viewport-spacer {
+  min-height: 320px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: 6px;
+  pointer-events: none;
+}
+
+.arena-viewport-hint {
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(15, 14, 26, 0.56);
+  border: 1px solid rgba(214, 206, 255, 0.16);
+  color: #c8c2e6;
+  font: 500 10px/1.2 ui-monospace, monospace;
+  letter-spacing: 0.6px;
+  backdrop-filter: blur(8px);
+}
+
+body.world-active .map-stage {
+  display: flex !important;
+  flex-direction: column;
+  height: auto !important;
+  min-height: 0 !important;
+  background: none !important;
+  border: 0 !important;
+}
+
+body.world-active .map-stage:before {
+  display: none !important;
+}
+
+/* Override work-map.css absolute positioning so project buttons never stack */
+body.world-active .map-nodes {
+  position: static !important;
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 8px !important;
+  justify-content: center !important;
+  margin: 6px 0 8px !important;
+}
+
+body.world-active .map-nodes button,
+body.world-active .map-nodes button[aria-pressed='true'] {
+  position: static !important;
+  left: auto !important;
+  top: auto !important;
+  transform: none !important;
+  width: auto !important;
+  min-height: 0 !important;
+  padding: 7px 14px !important;
+  border-radius: 999px !important;
+  border: 1px solid rgba(214, 206, 255, 0.22) !important;
+  background: rgba(20, 18, 36, 0.72) !important;
+  color: #d6d1f0 !important;
+  font-size: 12px !important;
+  line-height: 1.2 !important;
+  cursor: pointer;
+  backdrop-filter: blur(10px);
+}
+
+body.world-active .map-nodes button[aria-pressed='true'] {
+  background: linear-gradient(135deg, #dcd5ff, #b8aef8) !important;
+  color: #19162d !important;
+  border-color: #f0ecff !important;
+  font-weight: 600 !important;
+}
+
+body.world-active .map-pagination {
+  margin-bottom: 6px;
+}
+
+body.world-active .map-detail {
+  padding: 16px 20px !important;
+  border-radius: 18px;
+  background: linear-gradient(145deg, rgba(20, 18, 36, 0.68), rgba(11, 10, 22, 0.8));
+  border: 1px solid rgba(214, 206, 255, 0.2);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+body.world-active .map-detail h3 {
+  font-size: 21px;
+  margin: 6px 0;
+}
+
+body.world-active .map-detail p {
+  margin-bottom: 10px;
+}
+
+body.world-active .map-links {
+  margin-top: 10px;
+}
+
+/* STATION 3: JOURNEY & SKILLS (Left-aligned compact glass, Twin Towers open right) */
+body.world-active .journey,
+body.world-active .skills-proof {
+  width: 100%;
+  max-width: 540px;
+  margin-left: max(24px, calc((100vw - 1320px) / 2 + 64px));
+  margin-right: auto;
+  padding: 22px 24px !important;
+  border-radius: 22px;
+  background: linear-gradient(145deg, rgba(20, 18, 36, 0.62), rgba(11, 10, 22, 0.74));
+  border: 1px solid rgba(94, 234, 212, 0.24);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+body.world-active .skills-proof {
+  margin-top: 18px;
+  margin-bottom: 72px;
+}
+
+body.world-active .journey-heading,
+body.world-active .skills-heading {
+  padding-bottom: 16px;
+}
+
+body.world-active .journey-heading h2,
+body.world-active .skills-heading h2 {
+  font-size: clamp(26px, 2.8vw, 34px);
+}
+
+body.world-active .journey-entry {
+  min-height: 92px;
+  grid-template-columns: 105px 16px 1fr;
+  gap: 16px;
+}
+
+body.world-active .journey-content {
+  padding-bottom: 16px;
+  margin-bottom: 14px;
+}
+
+body.world-active .journey-more,
+body.world-active .journey-previous {
+  margin-left: 0;
+}
+
+body.world-active .skill-list article {
+  padding: 13px 0;
+}
+
+/* STATION 4: ABOUT & CONTACT (Left-aligned compact glass, Signal Beacon open right) */
+body.world-active .about-profile,
+body.world-active .contact {
+  width: 100%;
+  max-width: 580px;
+  margin-top: 22px;
+  margin-left: max(24px, calc((100vw - 1320px) / 2 + 64px));
+  margin-right: auto;
+  padding: 22px 24px !important;
+  border-radius: 22px;
+  background: linear-gradient(145deg, rgba(20, 18, 36, 0.64), rgba(11, 10, 22, 0.76));
+  border: 1px solid rgba(214, 206, 255, 0.2);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+body.world-active .contact-grid {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+body.world-active .social-footer {
+  position: relative;
+  z-index: 2;
+  margin-top: 28px;
+  margin-bottom: 30px;
+}
+
+/* FIXED BOTTOM 3D FLIGHT DOCK */
+.world-dock {
+  position: fixed;
+  left: 50%;
+  bottom: 14px;
+  transform: translateX(-50%);
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 9px;
+  border-radius: 999px;
+  background: rgba(14, 13, 25, 0.8);
+  border: 1px solid rgba(218, 210, 255, 0.22);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45), inset 0 1px rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(18px) saturate(150%);
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  max-width: calc(100vw - 24px);
+  overflow-x: auto;
+}
+
+.world-dock button {
+  border: 1px solid transparent;
+  background: transparent;
+  color: #bbb5d8;
+  padding: 7px 11px;
+  border-radius: 999px;
+  font: 500 11px/1 ui-monospace, monospace;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.world-dock button:hover {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.world-dock button[aria-current='true'] {
+  background: linear-gradient(135deg, #dcd5ff, #b8aef8);
+  color: #17142b;
+  font-weight: 600;
+}
+
+.world-dock-sep {
+  width: 1px;
+  height: 16px;
+  background: rgba(215, 208, 255, 0.18);
+  margin: 0 2px;
+  flex: none;
+}
+
+.world-dock-orbit {
+  font: 500 10px/1 ui-monospace, monospace;
+  color: #9e98bd;
+  padding: 0 8px 0 4px;
+  white-space: nowrap;
+}
+
+@media (max-width: 960px) {
+  body.world-active main,
+  body.world-active section,
+  body.world-active .wrap,
+  body.world-active .hero-grid,
+  body.world-active .project-lens {
+    max-width: 100%;
+    overflow-x: clip;
+  }
+
+  body.world-active .wrap {
+    padding-left: 18px;
+    padding-right: 18px;
+  }
+
+  body.world-active .hero-grid {
+    grid-template-columns: 1fr;
+    gap: 18px;
+    min-height: 0;
+  }
+
+  body.world-active .hero-intro {
+    max-width: 100%;
+  }
+
+  body.world-active .hero-intro h1 {
+    font-size: clamp(36px, 10vw, 54px);
+    letter-spacing: -1.8px;
+  }
+
+  body.world-active .hero-aside {
+    min-height: 200px;
+    padding-top: 90px;
+  }
+
+  .hero-world-hud {
+    max-width: 100%;
+    margin-left: 0;
+    margin-bottom: 58px;
+  }
+
+  body.world-active .achievement,
+  body.world-active .journey,
+  body.world-active .skills-proof,
+  body.world-active .about-profile,
+  body.world-active .contact {
+    max-width: calc(100vw - 36px);
+    margin-left: 18px;
+    margin-right: 18px;
+  }
+
+  .arena-viewport-spacer {
+    min-height: 200px;
+  }
+}
+
+@media (max-width: 640px) {
+  body.world-active .nav {
+    width: calc(100% - 24px);
+    padding: 0 16px;
+  }
+
+  .hero-world-tabs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  body.world-active .unified-explorer .collection-controls {
+    grid-template-columns: 1fr 1fr !important;
+  }
+
+  body.world-active .unified-explorer .collection-controls label:first-child {
+    grid-column: 1 / -1;
+  }
+
+  .world-dock-orbit,
+  .world-dock-sep {
+    display: none;
+  }
+
+  .world-dock button {
+    padding: 6px 9px;
+    font-size: 10px;
+  }
+
+  body.world-active .hero-actions .button {
+    padding: 11px 16px;
+    font-size: 12px;
+  }
+}

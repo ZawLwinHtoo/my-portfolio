@@ -1,57 +1,589 @@
-(() => {
- const sheet=document.createElement('link');sheet.rel='stylesheet';sheet.href='refined-3d.css?v=41';document.head.append(sheet);
- const hero=document.querySelector('.hero');const heroIntro=hero?.querySelector('.hero-grid>div:first-of-type');const heroAside=hero?.querySelector('.hero-aside');
- if(hero&&heroIntro&&heroAside&&!hero.querySelector('[data-hero-scene]')){
-  heroIntro.classList.add('hero-intro');
-  const title=heroIntro.querySelector('h1');
-  const statement=document.createElement('p');statement.className='hero-statement';statement.innerHTML='An AI-native product engineer bridging <b>scalable technical architecture</b> with <b>viable business models.</b>';
-  title?.insertAdjacentElement('afterend',statement);
-  const mainAction=heroIntro.querySelector('.hero-actions .button');if(mainAction)mainAction.innerHTML='Explore the work <span>↘</span>';
-  heroAside.replaceChildren();
-  const model=document.createElement('div');model.className='hero-model';model.dataset.heroScene='';model.setAttribute('aria-label','Interactive three-dimensional model representing architecture, insight, and outcome');
-  const label=document.createElement('p');label.className='model-label';label.textContent='SYSTEMS / INSIGHT / DELIVERY';
-  const caption=document.createElement('div');caption.className='model-caption';caption.innerHTML='<b>Ideas, made tangible.</b><span>Scroll to disassemble. Move your cursor to explore.</span>';
-  const controls=document.createElement('div');controls.className='model-controls';controls.setAttribute('aria-label','Visual system controls');controls.innerHTML='<span>VISUAL SYSTEM</span><div role="group" aria-label="Accent colour"><button type="button" data-scene-accent="violet" aria-pressed="true">Violet</button><button type="button" data-scene-accent="blue" aria-pressed="false">Blue</button><button type="button" data-scene-accent="coral" aria-pressed="false">Coral</button></div><div role="group" aria-label="Surface material"><button type="button" data-scene-material="glass" aria-pressed="true">Glass</button><button type="button" data-scene-material="solid" aria-pressed="false">Solid</button></div><button type="button" class="parts-toggle" data-scene-parts="true" aria-pressed="true">Parts: on</button>';
-  const note=document.createElement('p');note.textContent='Software development projects spanning Python backends, real-time systems, and applied computer vision.';
-  const link=document.createElement('a');link.className='text-link';link.href='#work';link.innerHTML='Explore my projects <span>↓</span>';
-  model.append(label,caption,controls);heroAside.append(model,note,link);
-  import('./hero-scene.js?v=41').catch(error=>console.warn('Hero 3D unavailable.',error));
- }
-})();
+import { createPureWorld } from './pure-world.js?v=70';
 
 (() => {
- const host=document.querySelector('.project-lens');if(!host)return;
- host.classList.add('work-map','unified-explorer');
- const intro=host.querySelector('.lens-copy');intro.querySelector('strong').textContent='Explore my work.';intro.querySelector('p').textContent='Find a project. Select a panel. Explore the source.';
- const search=document.getElementById('collection-search'),language=document.getElementById('collection-language'),count=document.getElementById('collection-count');
- const controls=document.querySelector('.collection-controls'),status=document.querySelector('.collection-status');host.append(controls,status);
- const stage=document.createElement('div');stage.className='map-stage';stage.setAttribute('aria-label','Project explorer');
- const nodes=document.createElement('div');nodes.className='map-nodes';nodes.setAttribute('role','group');nodes.setAttribute('aria-label','Select a project');stage.append(nodes);
- const empty=document.createElement('p');empty.className='map-empty';empty.textContent='No projects match these filters. Try another search, language, or category.';empty.hidden=true;empty.setAttribute('role','status');
- const pager=document.createElement('div');pager.className='map-pagination';const prev=document.createElement('button'),next=document.createElement('button'),pageLabel=document.createElement('span');prev.type=next.type='button';prev.textContent='← Previous';next.textContent='Next →';prev.setAttribute('aria-label','Previous project page');next.setAttribute('aria-label','Next project page');pageLabel.setAttribute('aria-live','polite');pager.append(prev,pageLabel,next);
- const detail=document.createElement('div');detail.className='map-detail';detail.setAttribute('aria-live','polite');detail.setAttribute('aria-label','Selected project details');host.append(stage,empty,pager,detail);
- const pageSize=3;let items=window.portfolioRepositoryState?.items||JSON.parse(document.getElementById('collection-snapshot').textContent).items,area='all',page=0,scene=null,shown=[],selectedName='lannpya-ai';
- const patterns={backend:/backend|api|server|dispatch|delivery|parking|logistics|data/,realtime:/real.time|websocket|whiteboard|collab|redis|shared/,vision:/vision|yolo|opencv|detect|camera|conveyor/,web:/web|frontend|interface|menu|html|css/};
- function matches(p){const text=`${p.name} ${p.title} ${p.description} ${p.language} ${(p.files||[]).join(' ')}`.toLowerCase();return (area==='all'||patterns[area]?.test(text))&&(!language.value||p.language===language.value)&&text.includes(search.value.trim().toLowerCase());}
- function fillLanguages(){const value=language.value;language.replaceChildren(new Option('All languages',''));[...new Set(items.map(p=>p.language||'Other'))].sort().forEach(x=>language.append(new Option(x,x)));if([...language.options].some(o=>o.value===value))language.value=value;}
- function safeLink(url){try{const u=new URL(url,location.href);return u.protocol==='https:'?u.href:null;}catch{return null;}}
- function select(p,index){selectedName=p.name;[...nodes.children].forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)));scene?.select(index);detail.replaceChildren();
-  const meta=document.createElement('small');meta.textContent=`${p.language||'Other'} / ${p.fork?'FORKED REPOSITORY':'PUBLIC REPOSITORY'}`;
-  const heading=document.createElement('h3');heading.textContent=p.title||p.name;
-  const text=document.createElement('p');text.textContent=p.description;
-  const links=document.createElement('div');links.className='map-links';
-  for(const [url,label] of [[p.url,'View repository ↗'],[p.homepage,'Project website ↗']]){const href=url&&safeLink(url);if(!href)continue;const a=document.createElement('a');a.href=href;a.target='_blank';a.rel='noopener noreferrer';a.textContent=label;links.append(a);}
-  detail.append(meta,heading,text,links);
- }
- function render(){const filtered=items.filter(matches),pages=Math.max(1,Math.ceil(filtered.length/pageSize));page=Math.min(page,pages-1);shown=filtered.slice(page*pageSize,page*pageSize+pageSize);nodes.replaceChildren();
-  shown.forEach((p,i)=>{const b=document.createElement('button');b.type='button';b.textContent=p.title||p.name;b.setAttribute('aria-pressed','false');b.addEventListener('click',()=>select(p,i));nodes.append(b);});
-  scene?.setProjects(shown);count.textContent=`${filtered.length} of ${items.length} public repositories`;prev.disabled=page===0;next.disabled=page===pages-1;pageLabel.textContent=`${filtered.length?page*pageSize+1:0}–${Math.min((page+1)*pageSize,filtered.length)} of ${filtered.length} · Page ${page+1}/${pages}`;pager.hidden=filtered.length<=pageSize;empty.hidden=filtered.length!==0;stage.hidden=detail.hidden=filtered.length===0;
-  if(shown.length){const index=Math.max(0,shown.findIndex(p=>p.name===selectedName));select(shown[index],index);}else detail.replaceChildren();
- }
- prev.addEventListener('click',()=>{if(page>0){page--;render();}});next.addEventListener('click',()=>{page++;render();});
- host.querySelectorAll('[data-lens]').forEach(b=>b.addEventListener('click',()=>{area=b.dataset.lens;page=0;host.querySelectorAll('[data-lens]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));render();}));
- search.addEventListener('input',()=>{page=0;render();});language.addEventListener('change',()=>{page=0;render();});window.addEventListener('portfolio:repositories',e=>{items=e.detail;fillLanguages();render();});fillLanguages();render();
- const observer=new IntersectionObserver(async entries=>{if(!entries[0].isIntersecting)return;observer.disconnect();try{const {createProjectScene}=await import('./project-scene.js?v=39');scene=createProjectScene(stage,i=>nodes.children[i]?.click());scene.setProjects(shown);scene.select(Math.max(0,shown.findIndex(p=>p.name===selectedName)));stage.classList.add('scene-ready');
- const toolbar=document.createElement('div');toolbar.className='scene-toolbar';const hint=document.createElement('span');hint.textContent='Select a panel to bring it forward';const pause=document.createElement('button');pause.type='button';pause.textContent='Reduce motion';pause.setAttribute('aria-pressed','false');pause.onclick=()=>{const value=pause.getAttribute('aria-pressed')!=='true';pause.setAttribute('aria-pressed',String(value));pause.textContent=value?'Enable motion':'Reduce motion';scene.setPaused(value);};toolbar.append(hint,pause);stage.prepend(toolbar);
- }catch(error){console.warn('3D unavailable; project buttons remain accessible.',error);stage.querySelector('canvas')?.remove();}},{rootMargin:'350px'});observer.observe(stage);
+  // pure-3d.css?v=19 is preloaded in <head> to prevent old-UI flash on refresh
+
+  // Minimal professional HUD
+  const ui = document.createElement('div');
+  ui.className = 'pure-ui';
+  ui.innerHTML =
+    '<header class="pure-topbar">' +
+    '<a href="#studio" class="pure-brand" data-go-zone="0">ZLH<span>+</span></a>' +
+    '<div class="pure-top-right">' +
+    '<span class="pure-hint-pill">Drag to orbit · Scroll to navigate</span>' +
+    '<button type="button" class="pure-day-pill" data-toggle-night aria-pressed="false" title="Switch Day / Night sky">☀ Day</button>' +
+    '<button type="button" class="pure-house-pill" data-toggle-house aria-pressed="false">Architectural Overview</button>' +
+    '<button type="button" class="pure-cta-pill" data-open-contact>Contact ↗</button>' +
+    '</div>' +
+    '</header>' +
+    '<div class="pure-bottom">' +
+    '<div class="pure-zone-caption" data-zone-caption><b>01</b>Studio Workspace</div>' +
+    '<nav class="pure-dock" aria-label="3D Studio Navigation">' +
+    '<button type="button" data-zone-step="-1" aria-label="Previous room">‹</button>' +
+    '<button type="button" data-zone-btn="0" aria-current="true">01 Studio</button>' +
+    '<button type="button" data-zone-btn="1" aria-current="false">02 Achievements</button>' +
+    '<button type="button" data-zone-btn="2" aria-current="false">03 Projects</button>' +
+    '<button type="button" data-zone-btn="3" aria-current="false">04 Stack &amp; Journey</button>' +
+    '<button type="button" data-zone-btn="4" aria-current="false">05 Contact</button>' +
+    '<button type="button" data-zone-step="1" aria-label="Next room">›</button>' +
+    '<button type="button" class="is-house" data-toggle-house aria-pressed="false">Overview</button>' +
+    '</nav>' +
+    '</div>';
+  document.body.append(ui);
+
+  // Hero floating typography + Engineering Stack summary (only visible in Zone 0)
+  const heroCopy = document.createElement('section');
+  heroCopy.className = 'pure-hero-copy';
+  heroCopy.setAttribute('aria-label', 'Introduction');
+  heroCopy.innerHTML =
+    '<div class="pure-hero-badge"><i aria-hidden="true"></i>SOFTWARE ENGINEER · YANGON</div>' +
+    '<h1>Built with curiosity.<em>Made to matter.</em></h1>' +
+    '<p>Zaw Lwin Htoo — AI-native product engineer bridging scalable backend architecture with viable business models.</p>' +
+    '<div class="pure-hero-btns">' +
+    '<button type="button" class="pure-btn-primary" data-go-zone="2">Explore Projects ↘</button>' +
+    '<a class="pure-btn-ghost" href="https://github.com/ZawLwinHtoo" target="_blank" rel="noopener noreferrer">GitHub ↗</a>' +
+    '</div>';
+  document.body.append(heroCopy);
+
+  // Explicit per-room takeaway panel (Zones 1..4; matches Zone 0 editorial hero clarity)
+  const roomBrief = document.createElement('aside');
+  roomBrief.className = 'pure-room-brief';
+  roomBrief.hidden = true;
+  roomBrief.innerHTML =
+    '<div class="pure-brief-kicker" data-b-kicker></div>' +
+    '<h2 data-b-title></h2>' +
+    '<p data-b-body></p>' +
+    '<div class="pure-brief-pts" data-b-pts></div>';
+  document.body.append(roomBrief);
+
+  const bKicker = roomBrief.querySelector('[data-b-kicker]');
+  const bTitle = roomBrief.querySelector('[data-b-title]');
+  const bBody = roomBrief.querySelector('[data-b-body]');
+  const bPts = roomBrief.querySelector('[data-b-pts]');
+  const ROOM_POS = { 1: 'bottom-strip', 2: 'bottom-strip', 3: 'bottom-left', 4: 'bottom-right' };
+  const ROOM_BRIEFS = {
+    1: {
+      kicker: '02 · HONORS & PARTICIPATIONS',
+      title: 'National Win & Hackathons',
+      body: 'ASEAN DSE 2026 Myanmar National 1st Place & Manila Regional Finalist, alongside NASA Space Apps, Digit7 Jam, and AI Ocean. Click any frame to inspect.',
+      pts: ['ASEAN DSE 2026', 'NASA Space Apps', 'Digit7 Jam', 'EF SET C1'],
+    },
+    2: {
+      kicker: '03 · FEATURED SYSTEMS',
+      title: 'Production & AI Engineering',
+      body: 'Shipping backend APIs, real-time WebSocket engines, and YOLO edge vision pipelines. Click any 3D display to inspect.',
+      pts: ['LannPya AI · FastAPI', 'Conveyor Edge AI', 'CollabDraw · Redis'],
+    },
+    3: {
+      kicker: '04 · EDUCATION & STACK',
+      title: 'Software Eng. × Business',
+      body: 'B.C.Sc. in Software Engineering (UIT) paired with Business Studies (MIT). Click any tech module or the timeline monitor to inspect.',
+      pts: [],
+    },
+    4: {
+      kicker: '05 · DIRECT CONTACT',
+      title: 'Let’s Build Together',
+      body: 'Based in Yangon, Myanmar and open to software engineering, AI systems, and product collaborations.',
+      pts: ['Yangon · GMT+6:30', 'Backend & AI Roles', 'Open to Collaborate'],
+    },
+  };
+
+  // Gallery search & pagination bar (only visible in Zone 2)
+  const galleryBar = document.createElement('div');
+  galleryBar.className = 'pure-gallery-bar';
+  galleryBar.hidden = true;
+  galleryBar.innerHTML =
+    '<input type="search" placeholder="Search repositories…" aria-label="Search projects" data-p-search>' +
+    '<span class="pure-page-nav">' +
+    '<button type="button" data-p-prev aria-label="Previous projects">←</button>' +
+    '<span data-p-label>1/5</span>' +
+    '<button type="button" data-p-next aria-label="Next projects">→</button>' +
+    '</span>';
+  document.body.append(galleryBar);
+
+  // Contextual Inspector Drawer (Projects, Tech Stack, or Contact — shows tools/files cleanly)
+  const drawer = document.createElement('aside');
+  drawer.className = 'pure-drawer pure-interactive';
+  drawer.hidden = true;
+  drawer.setAttribute('aria-live', 'polite');
+  drawer.innerHTML =
+    '<div class="pure-drawer-head"><span data-d-kicker>PROJECT</span><button type="button" class="pure-drawer-close" aria-label="Close panel">×</button></div>' +
+    '<img class="pure-drawer-img" data-d-img alt="" hidden>' +
+    '<h3 data-d-title></h3>' +
+    '<p data-d-body></p>' +
+    '<div class="pure-drawer-tags" data-d-tags hidden></div>' +
+    '<div class="pure-drawer-links" data-d-links></div>';
+  document.body.append(drawer);
+
+  // 3D-Projected Clean Frosted Room Labels in Architectural Overview (no floor tags)
+  const villaPinsWrap = document.createElement('div');
+  villaPinsWrap.className = 'pure-villa-pins';
+  villaPinsWrap.hidden = true;
+  const PIN_TITLES = [
+    '01 Studio Desk',
+    '02 Achievements',
+    '03 Projects',
+    '04 Stack & Journey',
+    '05 About & Contact',
+  ];
+  const villaPinEls = PIN_TITLES.map((text, idx) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'pure-villa-pin';
+    b.dataset.goZone = String(idx);
+    b.innerHTML = `<i aria-hidden="true"></i><span>${text}</span>`;
+    villaPinsWrap.append(b);
+    return b;
+  });
+  document.body.append(villaPinsWrap);
+
+  // Full-Screen Certificate / Photo Lightbox
+  const lightbox = document.createElement('div');
+  lightbox.className = 'pure-lightbox';
+  lightbox.hidden = true;
+  lightbox.innerHTML =
+    '<div class="pure-lightbox-card">' +
+    '<button type="button" class="pure-lightbox-close" aria-label="Close full view">×</button>' +
+    '<img alt="">' +
+    '<div class="pure-lightbox-caption"></div>' +
+    '</div>';
+  document.body.append(lightbox);
+  const lbImg = lightbox.querySelector('img');
+  const lbCaption = lightbox.querySelector('.pure-lightbox-caption');
+  function openLightbox(src, caption) {
+    if (!src) return;
+    lbImg.src = src;
+    lbImg.alt = caption || 'Certificate preview';
+    lbCaption.textContent = caption || '';
+    lightbox.hidden = false;
+  }
+  lightbox.querySelector('.pure-lightbox-close').addEventListener('click', () => {
+    lightbox.hidden = true;
+  });
+  lightbox.addEventListener('click', (e) => {
+    if (e.target === lightbox) lightbox.hidden = true;
+  });
+
+  const dKicker = drawer.querySelector('[data-d-kicker]');
+  const dImg = drawer.querySelector('[data-d-img]');
+  const dTitle = drawer.querySelector('[data-d-title]');
+  const dBody = drawer.querySelector('[data-d-body]');
+  const dTags = drawer.querySelector('[data-d-tags]');
+  const dLinks = drawer.querySelector('[data-d-links]');
+  dImg.addEventListener('click', () => {
+    if (dImg.src) openLightbox(dImg.src, dTitle.textContent);
+  });
+  drawer.querySelector('.pure-drawer-close').addEventListener('click', () => {
+    drawer.hidden = true;
+    if (currentZone >= 1 && !world?.isHouseMode()) roomBrief.hidden = false;
+    world?.clearInspect?.();
+  });
+
+  function safeLink(url) {
+    try {
+      const u = new URL(url, location.href);
+      return u.origin === location.origin || u.protocol === 'https:' || u.protocol === 'mailto:' ? u.href : null;
+    } catch {
+      return null;
+    }
+  }
+
+  function showDrawer({ kicker, title, body, image = '', tags = [], links = [] }) {
+    dKicker.textContent = kicker;
+    if (image) {
+      dImg.src = image;
+      dImg.alt = title;
+      dImg.title = 'Click to view full photo';
+      dImg.hidden = false;
+      dImg.style.display = 'block';
+    } else {
+      dImg.removeAttribute('src');
+      dImg.alt = '';
+      dImg.removeAttribute('title');
+      dImg.hidden = true;
+      dImg.style.display = 'none';
+    }
+    dTitle.textContent = title;
+    dBody.textContent = body;
+    dTags.replaceChildren();
+    dTags.hidden = tags.length === 0;
+    tags.forEach((t) => {
+      const s = document.createElement('span');
+      s.textContent = t;
+      dTags.append(s);
+    });
+    dLinks.replaceChildren();
+    if (image) {
+      const zoomBtn = document.createElement('button');
+      zoomBtn.type = 'button';
+      zoomBtn.textContent = 'View Full Photo ⤢';
+      zoomBtn.style.cssText =
+        'border:0;border-radius:999px;padding:9px 14px;background:#17161a;color:#fff;font:600 12px/1 "Plus Jakarta Sans",sans-serif;cursor:pointer;';
+      zoomBtn.addEventListener('click', () => openLightbox(image, title));
+      dLinks.append(zoomBtn);
+    }
+    links.forEach(({ label, url, secondary }) => {
+      const href = safeLink(url);
+      if (!href) return;
+      const a = document.createElement('a');
+      a.href = href;
+      if (href.startsWith('https://')) {
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+      }
+      if (secondary) a.className = 'secondary';
+      a.textContent = label;
+      dLinks.append(a);
+    });
+    drawer.hidden = false;
+  }
+
+  // Live data state & repository curation
+  const snapshotItems = (() => {
+    try {
+      return JSON.parse(document.getElementById('collection-snapshot').textContent).items || [];
+    } catch {
+      return [];
+    }
+  })();
+  const snapshotByName = new Map(snapshotItems.map((it) => [String(it.name || '').toLowerCase(), it]));
+  const EXCLUDED_REPOS = new Set(['zawlwinhtoo', 'ncc-']);
+  const FEATURED_ORDER = [
+    'lannpya-ai',
+    'conveyor_edge_ai',
+    'colladraw',
+    'rescura-sync',
+    'menu-maker',
+    'sce-release-management',
+    'nasa-space-app-challenge',
+    'distributed-whiteboard',
+    'parking-management-system',
+  ];
+  const ENRICHED_DESCRIPTIONS = {
+    'nasa-space-app-challenge': 'NASA Space Apps Challenge web platform & interactive mission prototype built with TypeScript.',
+    'distributed-whiteboard': 'Real-time distributed collaborative canvas supporting multi-user synchronized drawing.',
+    'parking-management-system': 'Structured parking slot tracking, ticketing, and capacity management system.',
+    'sem2-web-pj-': 'Interactive web application project built with HTML, CSS, and client-side JavaScript.',
+    'sem7_cpp_project': 'Systems-level C++ semester engineering project focused on algorithms and data structures.',
+    'backup-programs': 'Automated Python file-backup and synchronization utility scripts.',
+  };
+
+  function curateRepositories(list) {
+    const curated = (list || [])
+      .filter((p) => !EXCLUDED_REPOS.has(String(p.name || '').toLowerCase()))
+      .map((p) => {
+        const key = String(p.name || '').toLowerCase();
+        const snap = snapshotByName.get(key);
+        const rawDesc = String(p.description || '').trim();
+        const isGeneric = !rawDesc || /^explore the source/i.test(rawDesc);
+        const description = !isGeneric
+          ? rawDesc
+          : (snap?.description && !/^explore the source/i.test(snap.description)
+              ? snap.description
+              : ENRICHED_DESCRIPTIONS[key] || `${p.language || 'Software'} engineering project on GitHub.`);
+        return {
+          ...snap,
+          ...p,
+          title: snap?.title || p.title || p.name,
+          description,
+          image: p.image && !p.image.startsWith('http') ? p.image : snap?.image || '',
+        };
+      });
+
+    curated.sort((a, b) => {
+      const ia = FEATURED_ORDER.indexOf(String(a.name || '').toLowerCase());
+      const ib = FEATURED_ORDER.indexOf(String(b.name || '').toLowerCase());
+      if (ia !== -1 && ib !== -1) return ia - ib;
+      if (ia !== -1) return -1;
+      if (ib !== -1) return 1;
+      return 0;
+    });
+    return curated;
+  }
+
+  let items = curateRepositories(window.portfolioRepositoryState?.items || snapshotItems);
+  let profile = null;
+  try {
+    profile = JSON.parse(document.getElementById('profile-snapshot').textContent);
+  } catch {}
+
+  let area = 'all';
+  let page = 0;
+  const pageSize = 3;
+  let shown = [];
+  const patterns = {
+    backend: /backend|api|server|dispatch|delivery|parking|logistics|data/,
+    realtime: /real.time|websocket|whiteboard|collab|redis|shared/,
+    vision: /vision|yolo|opencv|detect|camera|conveyor/,
+  };
+
+  const searchInput = galleryBar.querySelector('[data-p-search]');
+  const pageLabel = galleryBar.querySelector('[data-p-label]');
+  const prevBtn = galleryBar.querySelector('[data-p-prev]');
+  const nextBtn = galleryBar.querySelector('[data-p-next]');
+
+  const zoneBtns = [...ui.querySelectorAll('[data-zone-btn]')];
+  const houseBtns = [...ui.querySelectorAll('[data-toggle-house]')];
+  const nightBtn = ui.querySelector('[data-toggle-night]');
+  nightBtn?.addEventListener('click', () => {
+    if (!world) return;
+    const next = !world.isNightMode();
+    world.setNightMode(next);
+    nightBtn.setAttribute('aria-pressed', String(next));
+    nightBtn.textContent = next ? '🌙 Night' : '☀ Day';
+    document.body.classList.toggle('is-night-mode', next);
+  });
+  const zoneCaption = ui.querySelector('[data-zone-caption]');
+  const ZONE_LABELS = [
+    ['01', 'Studio Workspace'],
+    ['02', 'Achievements & Participations'],
+    ['03', 'Project Gallery'],
+    ['04', 'Stack & Journey'],
+    ['05', 'About & Contact'],
+  ];
+
+  let currentZone = 0;
+  let world = null;
+
+  function inferTools(p) {
+    const text = `${p.name} ${p.description} ${(p.files || []).join(' ')}`.toLowerCase();
+    const tools = [p.language || 'Source'];
+    if (/fastapi|uvicorn|pydantic/.test(text)) tools.push('FastAPI');
+    if (/websocket|collab|whiteboard/.test(text)) tools.push('WebSockets');
+    if (/redis/.test(text)) tools.push('Redis');
+    if (/docker/.test(text)) tools.push('Docker');
+    if (/yolo/.test(text)) tools.push('YOLO');
+    if (/opencv|cv2|camera/.test(text)) tools.push('OpenCV');
+    if (/streamlit/.test(text)) tools.push('Streamlit');
+    if (/semantic|release|vitest|actions/.test(text)) tools.push('GitHub Actions');
+    const files = (p.files || []).filter((f) => !String(f).startsWith('.')).slice(0, 2);
+    return [...new Set([...tools, ...files])].slice(0, 5);
+  }
+
+  function openContactDrawer() {
+    if (currentZone === 4) roomBrief.hidden = true;
+    const emails = profile?.emails || ['Atsuyukitetsuo71@gmail.com', 'zawlwinhtoo5@icloud.com'];
+    showDrawer({
+      kicker: '05 · DIRECT CONTACT · YANGON',
+      title: 'Let’s Build Together',
+      body: 'Available for software engineering, backend/API, and AI systems roles or product collaborations.',
+      tags: ['Open to Work', 'Backend & AI', 'Yangon · GMT+6:30'],
+      links: [
+        { label: 'Email Primary ↗', url: `mailto:${emails[0]}` },
+        { label: 'iCloud Email ↗', url: `mailto:${emails[1] || emails[0]}`, secondary: true },
+        { label: 'LinkedIn ↗', url: 'https://www.linkedin.com/in/zaw-lwin-htoo-713865250', secondary: true },
+        { label: 'GitHub ↗', url: 'https://github.com/ZawLwinHtoo', secondary: true },
+      ],
+    });
+  }
+
+  function handleZoneChange(idx, _zone, isHouse = false) {
+    currentZone = idx;
+    document.body.classList.toggle('is-minimized-house', isHouse);
+    zoneBtns.forEach((b, i) => b.setAttribute('aria-current', String(!isHouse && i === idx)));
+    houseBtns.forEach((b) => {
+      b.setAttribute('aria-pressed', String(isHouse));
+      if (b.classList.contains('pure-house-pill')) {
+        b.textContent = isHouse ? 'Enter Active Room ↘' : 'Architectural Overview';
+      } else {
+        b.textContent = isHouse ? 'Enter Room ↘' : 'Overview';
+      }
+    });
+    if (isHouse) {
+      zoneCaption.innerHTML = '<b>360° VILLA</b>Drag to rotate · Scroll to zoom · Click a label or wing';
+      heroCopy.hidden = true;
+      roomBrief.hidden = true;
+      galleryBar.hidden = true;
+      drawer.hidden = true;
+      villaPinsWrap.hidden = false;
+      return;
+    }
+    villaPinsWrap.hidden = true;
+    const [num, name] = ZONE_LABELS[idx] || ['01', 'Studio'];
+    zoneCaption.innerHTML = `<b>${num}</b>${name}`;
+    heroCopy.hidden = idx !== 0;
+    const brief = ROOM_BRIEFS[idx];
+    if (brief) {
+      roomBrief.dataset.pos = ROOM_POS[idx] || 'bottom-left';
+      bKicker.textContent = brief.kicker;
+      bTitle.textContent = brief.title;
+      bBody.textContent = brief.body;
+      if (roomBrief.dataset.pos === 'bottom-strip') {
+        const headWrap = document.createElement('div');
+        headWrap.style.flex = '0 0 auto';
+        headWrap.append(bKicker, bTitle);
+        roomBrief.replaceChildren(headWrap, bBody, bPts);
+      } else {
+        roomBrief.replaceChildren(bKicker, bTitle, bBody, bPts);
+      }
+      bPts.replaceChildren(...brief.pts.map((t) => { const s = document.createElement('span'); s.textContent = t; return s; }));
+      roomBrief.hidden = false;
+    } else {
+      roomBrief.hidden = true;
+    }
+    galleryBar.hidden = idx !== 2;
+    drawer.hidden = true;
+  }
+
+  world = createPureWorld({
+    onZoneChange: handleZoneChange,
+    onHoverRoom: (zone) => {
+      if (!world?.isHouseMode()) return;
+      zoneCaption.innerHTML = zone
+        ? `<b>ENTER</b>${zone.name}`
+        : '<b>360° VILLA</b>Drag to rotate · Scroll to zoom · Click a label or wing';
+    },
+    onProjectPins: (pins) => {
+      pins.forEach((p, idx) => {
+        const el = villaPinEls[idx];
+        if (!el) return;
+        el.style.opacity = p.visible ? '1' : '0';
+        el.style.pointerEvents = p.visible ? 'auto' : 'none';
+        el.style.transform = `translate3d(${Math.round(p.x)}px, ${Math.round(p.y)}px, 0) translate(-50%, -50%)`;
+      });
+    },
+    onSelectProject: (idx) => {
+      const p = shown[idx];
+      if (!p) return;
+      const links = [{ label: 'View repository ↗', url: p.url }];
+      if (p.homepage) links.push({ label: 'Live demo ↗', url: p.homepage, secondary: true });
+      showDrawer({
+        kicker: `${p.language || 'CODE'} · ${p.fork ? 'FORKED REPOSITORY' : 'PUBLIC REPOSITORY'}`,
+        title: p.title || p.name,
+        body: p.description,
+        tags: inferTools(p),
+        links,
+      });
+    },
+    onSelectAchievement: (item) => {
+      showDrawer({
+        kicker: item.kicker,
+        title: item.title,
+        body: item.body,
+        image: item.image,
+        tags: item.tags || [],
+        links: item.links || [],
+      });
+    },
+    onSelectStack: (item) => {
+      roomBrief.hidden = true;
+      showDrawer({
+        kicker: `ENGINEERING TOOLING · ${item.label}`,
+        title: item.name,
+        body: `${item.role || 'Core Stack'} — Applied in production & university systems: ${item.project}.`,
+        tags: [item.label, item.role || 'Core Stack'],
+        links: [{ label: 'Browse repositories ↗', url: 'https://github.com/ZawLwinHtoo?tab=repositories' }],
+      });
+    },
+    onSelectJourney: () => {
+      roomBrief.hidden = true;
+      drawer.hidden = true;
+    },
+    onClearInspect: () => {
+      if (currentZone >= 1 && !world?.isHouseMode()) roomBrief.hidden = false;
+    },
+    onOpenContact: openContactDrawer,
+  });
+
+  function renderProjects() {
+    const q = searchInput.value.trim().toLowerCase();
+    const filtered = items.filter((p) => {
+      const text = `${p.name} ${p.title} ${p.description} ${p.language} ${(p.files || []).join(' ')}`.toLowerCase();
+      return text.includes(q);
+    });
+    const pages = Math.max(1, Math.ceil(filtered.length / pageSize));
+    page = Math.min(page, pages - 1);
+    shown = filtered.slice(page * pageSize, page * pageSize + pageSize);
+    pageLabel.textContent = `${page + 1}/${pages}`;
+    prevBtn.disabled = page === 0;
+    nextBtn.disabled = page >= pages - 1;
+    world.setProjects(shown);
+  }
+
+  searchInput.addEventListener('input', () => {
+    page = 0;
+    renderProjects();
+  });
+  prevBtn.addEventListener('click', () => {
+    if (page > 0) {
+      page--;
+      renderProjects();
+    }
+  });
+  nextBtn.addEventListener('click', () => {
+    page++;
+    renderProjects();
+  });
+
+  zoneBtns.forEach((b) =>
+    b.addEventListener('click', () => world.goToZone(Number(b.dataset.zoneBtn)))
+  );
+  ui.querySelectorAll('[data-zone-step]').forEach((b) =>
+    b.addEventListener('click', () => {
+      const next = (currentZone + Number(b.dataset.zoneStep) + 5) % 5;
+      world.goToZone(next);
+    })
+  );
+  houseBtns.forEach((b) =>
+    b.addEventListener('click', () => world.setHouseMode(!world.isHouseMode()))
+  );
+  document.querySelectorAll('[data-go-zone]').forEach((el) =>
+    el.addEventListener('click', (e) => {
+      e.preventDefault();
+      world.goToZone(Number(el.dataset.goZone));
+    })
+  );
+  ui.querySelector('[data-open-contact]').addEventListener('click', () => {
+    world.goToZone(4);
+    openContactDrawer();
+  });
+
+  let wheelLock = 0;
+  window.addEventListener(
+    'wheel',
+    (e) => {
+      if (world.isHouseMode()) return;
+      if (Math.abs(e.deltaY) < 18) return;
+      const now = performance.now();
+      if (now - wheelLock < 850) return;
+      wheelLock = now;
+      const nextZone = Math.max(0, Math.min(4, currentZone + (e.deltaY > 0 ? 1 : -1)));
+      if (nextZone !== currentZone) world.goToZone(nextZone);
+    },
+    { passive: true }
+  );
+
+  window.addEventListener('keydown', (e) => {
+    if (document.activeElement?.tagName === 'INPUT') return;
+    if (e.key === 'h' || e.key === 'H') {
+      world.setHouseMode(!world.isHouseMode());
+    } else if (e.key === 'ArrowRight' || e.key === 'PageDown') {
+      world.goToZone(Math.min(4, currentZone + 1));
+    } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+      world.goToZone(Math.max(0, currentZone - 1));
+    } else if (e.key === 'Escape') {
+      if (world.isHouseMode()) world.setHouseMode(false);
+      else {
+        drawer.hidden = true;
+        if (currentZone >= 1 && !world?.isHouseMode()) roomBrief.hidden = false;
+        world?.clearInspect?.();
+      }
+    }
+  });
+
+  window.addEventListener('portfolio:repositories', (e) => {
+    if (Array.isArray(e.detail)) {
+      items = curateRepositories(e.detail);
+      renderProjects();
+    }
+  });
+  window.addEventListener('portfolio:profile', (e) => {
+    if (e.detail) {
+      profile = e.detail;
+      world.updateProfileData(profile);
+    }
+  });
+
+  renderProjects();
+  if (profile) world.updateProfileData(profile);
 })();
