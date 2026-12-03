@@ -3924,7 +3924,7 @@ export function createPureWorld({ onZoneChange, onSelectProject, onSelectAchieve
     velYaw = 0;
     velPitch = 0;
     flyProgress = 0;
-    flyDuration = isHouseTransition ? 1.24 : 1.05;
+    flyDuration = isHouseTransition ? 1.08 : 0.86;
   }
 
   function goToZone(idx) {
@@ -4117,6 +4117,8 @@ export function createPureWorld({ onZoneChange, onSelectProject, onSelectAchieve
                     setCharacterAction(charAction === 'wave' ? 'spin' : 'wave');
                   } else if (hHit?.object?.userData?.jumpZone !== undefined) {
                     goToZone(hHit.object.userData.jumpZone);
+                  } else if (inspectFocus) {
+                    clearInspect();
                   }
                 }
               }
@@ -4430,6 +4432,7 @@ export function createPureWorld({ onZoneChange, onSelectProject, onSelectAchieve
     setProjects,
     selectProject,
     clearInspect,
+    isInspecting: () => Boolean(inspectFocus),
     updateProfileData(profile) {
       updateJourneyBoard(profile);
       updateContactBoard(profile);

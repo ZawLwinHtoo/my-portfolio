@@ -1,7 +1,7 @@
-import { createPureWorld } from './pure-world.js?v=71';
+import { createPureWorld } from './pure-world.js?v=72';
 
 (() => {
-  // pure-3d.css?v=19 is preloaded in <head> to prevent old-UI flash on refresh
+  // pure-3d.css?v=20 is preloaded in <head> to prevent old-UI flash on refresh
 
   // Minimal professional HUD
   const ui = document.createElement('div');
@@ -10,7 +10,7 @@ import { createPureWorld } from './pure-world.js?v=71';
     '<header class="pure-topbar">' +
     '<a href="#studio" class="pure-brand" data-go-zone="0">ZLH<span>+</span></a>' +
     '<div class="pure-top-right">' +
-    '<span class="pure-hint-pill">Drag to orbit · Scroll to navigate</span>' +
+    '<span class="pure-hint-pill">Drag to orbit · Scroll or 1–5 to navigate</span>' +
     '<button type="button" class="pure-day-pill" data-toggle-night aria-pressed="false" title="Switch Day / Night sky">☀ Day</button>' +
     '<button type="button" class="pure-house-pill" data-toggle-house aria-pressed="false">Architectural Overview</button>' +
     '<button type="button" class="pure-cta-pill" data-open-contact>Contact ↗</button>' +
@@ -189,6 +189,7 @@ import { createPureWorld } from './pure-world.js?v=71';
   }
 
   function showDrawer({ kicker, title, body, image = '', tags = [], links = [] }) {
+    roomBrief.hidden = true;
     dKicker.textContent = kicker;
     if (image) {
       dImg.src = image;
@@ -396,6 +397,7 @@ import { createPureWorld } from './pure-world.js?v=71';
       galleryBar.hidden = true;
       drawer.hidden = true;
       villaPinsWrap.hidden = false;
+      syncHintPill();
       return;
     }
     villaPinsWrap.hidden = true;
@@ -423,6 +425,19 @@ import { createPureWorld } from './pure-world.js?v=71';
     }
     galleryBar.hidden = idx !== 2;
     drawer.hidden = true;
+    syncHintPill();
+  }
+
+  const hintPill = ui.querySelector('.pure-hint-pill');
+  function syncHintPill() {
+    if (!hintPill || !world) return;
+    if (world.isHouseMode()) {
+      hintPill.textContent = 'Drag to rotate · Scroll to zoom · Esc to exit';
+    } else if (world.isInspecting?.()) {
+      hintPill.textContent = 'Click links or outside · Esc to zoom out';
+    } else {
+      hintPill.textContent = 'Drag to orbit · Scroll or 1–5 to navigate';
+    }
   }
 
   world = createPureWorld({
@@ -478,9 +493,11 @@ import { createPureWorld } from './pure-world.js?v=71';
     onSelectJourney: () => {
       roomBrief.hidden = true;
       drawer.hidden = true;
+      syncHintPill();
     },
     onClearInspect: () => {
       if (currentZone >= 1 && !world?.isHouseMode()) roomBrief.hidden = false;
+      syncHintPill();
     },
     onOpenContact: openContactDrawer,
   });
@@ -534,19 +551,31 @@ import { createPureWorld } from './pure-world.js?v=71';
     })
   );
   ui.querySelector('[data-open-contact]').addEventListener('click', () => {
-    world.goToZone(4);
+    if (currentZone !== 4 || world.isHouseMode()) world.goToZone(4);
     openContactDrawer();
   });
 
   let wheelLock = 0;
+  let lastWheelAt = 0;
   window.addEventListener(
     'wheel',
     (e) => {
       if (world.isHouseMode()) return;
-      if (Math.abs(e.deltaY) < 18) return;
+      if (!drawer.hidden) return;
+      if (e.target instanceof Element && e.target.closest('.pure-drawer, .pure-room-brief, input, textarea')) return;
       const now = performance.now();
-      if (now - wheelLock < 850) return;
+      const absY = Math.abs(e.deltaY);
+      if (absY < 22) {
+        if (now - lastWheelAt > 180) wheelLock = 0;
+        return;
+      }
+      lastWheelAt = now;
+      if (now - wheelLock < 920) return;
       wheelLock = now;
+      if (world.isInspecting?.()) {
+        if (e.deltaY < 0) world.clearInspect();
+        return;
+      }
       const nextZone = Math.max(0, Math.min(4, currentZone + (e.deltaY > 0 ? 1 : -1)));
       if (nextZone !== currentZone) world.goToZone(nextZone);
     },
@@ -554,19 +583,23 @@ import { createPureWorld } from './pure-world.js?v=71';
   );
 
   window.addEventListener('keydown', (e) => {
-    if (document.activeElement?.tagName === 'INPUT') return;
-    if (e.key === 'h' || e.key === 'H') {
+    if (document.activeElement?.tagName === 'INPUT' || document.activeElement?.tagName === 'TEXTAREA') return;
+    if (e.key === 'h' || e.key === 'H' || e.key === '0') {
       world.setHouseMode(!world.isHouseMode());
-    } else if (e.key === 'ArrowRight' || e.key === 'PageDown') {
+    } else if (/^[1-5]$/.test(e.key)) {
+      world.goToZone(Number(e.key) - 1);
+    } else if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === 'PageDown') {
       world.goToZone(Math.min(4, currentZone + 1));
-    } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+    } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp' || e.key === 'PageUp') {
       world.goToZone(Math.max(0, currentZone - 1));
     } else if (e.key === 'Escape') {
-      if (world.isHouseMode()) world.setHouseMode(false);
-      else {
+      if (!drawer.hidden) {
         drawer.hidden = true;
-        if (currentZone >= 1 && !world?.isHouseMode()) roomBrief.hidden = false;
-        world?.clearInspect?.();
+        if (currentZone >= 1 && !world?.isHouseMode() && !world?.isInspecting?.()) roomBrief.hidden = false;
+      } else if (world?.isInspecting?.()) {
+        world.clearInspect();
+      } else if (world.isHouseMode()) {
+        world.setHouseMode(false);
       }
     }
   });

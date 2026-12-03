@@ -248,6 +248,17 @@ body.pure-3d .nav {
   transition: opacity 0.32s ease, transform 0.32s ease;
 }
 
+.pure-room-brief[hidden] {
+  display: block !important;
+  opacity: 0;
+  transform: translateY(8px);
+  pointer-events: none;
+}
+
+.pure-room-brief[hidden] * {
+  pointer-events: none !important;
+}
+
 .pure-room-brief[data-pos='top-left'] {
   top: 72px;
   bottom: auto;
@@ -277,6 +288,7 @@ body.pure-3d .nav {
 }
 
 .pure-room-brief[data-pos='bottom-strip'][hidden] {
+  display: flex !important;
   transform: translate(-50%, 10px);
 }
 
