@@ -2309,17 +2309,31 @@ export function createPureWorld({ onZoneChange, onSelectProject, onSelectAchieve
   scene.add(contactZone);
   addContactShadow(contactZone, 6.4, 5.2, 0.006);
 
-  // Unified Penthouse Study Wall: Charcoal Slate Core + Walnut Trim + Warm Plaster Framing
+  // Seamless Architectural Oak Parquet Floor across 3F Penthouse Bay + Layered Rug
+  const contactFloorInlay = rBox(14.6, 0.018, 9.6, 0.04, new THREE.MeshStandardMaterial({ map: oakTex, color: 0xdfd4c2, roughness: 0.74 }), false, true);
+  contactFloorInlay.position.set(-0.55, 0.01, 0.55);
+  contactZone.add(contactFloorInlay);
+
   const contactRugBase = rBox(6.9, 0.022, 4.7, 0.08, new THREE.MeshStandardMaterial({ color: 0x262a34, roughness: 0.94 }), false, true);
-  contactRugBase.position.set(0, 0.014, 0.4);
+  contactRugBase.position.set(0, 0.022, 0.4);
   contactZone.add(contactRugBase);
   const contactRug = rBox(6.3, 0.026, 4.1, 0.06, new THREE.MeshStandardMaterial({ color: 0xe6dfd3, roughness: 0.94 }), false, true);
-  contactRug.position.set(0, 0.017, 0.4);
+  contactRug.position.set(0, 0.025, 0.4);
   contactZone.add(contactRug);
 
   const studyWall = rBox(7.2, 3.6, 0.16, 0.05, new THREE.MeshStandardMaterial({ color: 0x232730, roughness: 0.76 }), true, true);
   studyWall.position.set(0, 1.82, -1.55);
   contactZone.add(studyWall);
+  const contactBaseboard = rBox(11.4, 0.14, 0.08, 0.01, titaniumMat, false, true);
+  contactBaseboard.position.set(-0.6, 0.08, -1.52);
+  contactZone.add(contactBaseboard);
+  // Vertical Oak Acoustic Slats flanking the Penthouse Study Wall
+  for (let i = -18; i <= 18; i++) {
+    if (Math.abs(i) < 12) continue;
+    const wSlat = rBox(0.08, 3.32, 0.06, 0.012, woodMat, true, true);
+    wSlat.position.set(i * 0.24, 1.8, -1.52);
+    contactZone.add(wSlat);
+  }
   for (const sx of [-1.72, 1.72]) {
     const cSconce = rBox(0.1, 1.05, 0.06, 0.015, goldMat);
     cSconce.position.set(sx, 2.15, -1.44);
@@ -2329,7 +2343,7 @@ export function createPureWorld({ onZoneChange, onSelectProject, onSelectAchieve
     contactZone.add(cSconceBar);
   }
 
-  // Full Penthouse Interior Ceiling + Overhead Soffit & Matte-Black Track Spotlights (seals top view)
+  // Full Penthouse Interior Ceiling + Overhead Soffit, Linear Cove & Matte-Black Track Spotlights
   const cCeiling = rBox(14.2, 0.18, 10.4, 0.04, creamMat, false, true);
   cCeiling.position.set(-1.4, 3.76, 1.2);
   contactZone.add(cCeiling);
@@ -2339,6 +2353,9 @@ export function createPureWorld({ onZoneChange, onSelectProject, onSelectAchieve
   const cSoffit = rBox(7.4, 0.14, 2.2, 0.04, creamMat, false, true);
   cSoffit.position.set(0, 3.62, -0.65);
   contactZone.add(cSoffit);
+  const cSoffitCove = new THREE.Mesh(new THREE.BoxGeometry(6.8, 0.03, 0.06), new THREE.MeshBasicMaterial({ color: 0xffd79b }));
+  cSoffitCove.position.set(0, 3.55, 0.42);
+  contactZone.add(cSoffitCove);
   const cTrack = rBox(4.8, 0.05, 0.06, 0.01, titaniumMat);
   cTrack.position.set(0, 3.58, -0.15);
   contactZone.add(cTrack);
@@ -2348,6 +2365,18 @@ export function createPureWorld({ onZoneChange, onSelectProject, onSelectAchieve
     cSpot.rotation.x = 0.48;
     contactZone.add(cSpot);
   }
+  // Minimalist Architectural Brass-Ring Chandelier over Lounge Center
+  const cPendRod = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.56, 10), titaniumMat);
+  cPendRod.position.set(0, 3.44, 0.85);
+  contactZone.add(cPendRod);
+  const cPendRing = new THREE.Mesh(new THREE.TorusGeometry(0.46, 0.022, 12, 36), goldMat);
+  cPendRing.rotation.x = Math.PI / 2;
+  cPendRing.position.set(0, 3.16, 0.85);
+  contactZone.add(cPendRing);
+  const cPendGlow = new THREE.Mesh(new THREE.TorusGeometry(0.45, 0.012, 8, 32), new THREE.MeshBasicMaterial({ color: 0xffe2b0 }));
+  cPendGlow.rotation.x = Math.PI / 2;
+  cPendGlow.position.set(0, 3.145, 0.85);
+  contactZone.add(cPendGlow);
 
   // Flanking Built-In Illuminated Oak Bookcases with Curated Books, Orb Lamp & Brass Sculptures
   const cOrbMat = new THREE.MeshStandardMaterial({ color: 0xfff3dc, emissive: 0xffd296, emissiveIntensity: 0.72, roughness: 0.25 });
@@ -2408,6 +2437,17 @@ export function createPureWorld({ onZoneChange, onSelectProject, onSelectAchieve
   const cMug = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.05, 0.12, 14), orangeMat);
   cMug.position.set(-0.85, 0.54, 0.92);
   contactZone.add(cMug);
+  const cCoaster = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.085, 0.012, 16), goldMat);
+  cCoaster.position.set(-0.85, 0.485, 0.92);
+  contactZone.add(cCoaster);
+  const cTableBook = rBox(0.32, 0.032, 0.24, 0.008, creamMat);
+  cTableBook.position.set(-1.12, 0.495, 1.04);
+  cTableBook.rotation.y = 0.28;
+  contactZone.add(cTableBook);
+  const cTableTray = rBox(0.22, 0.016, 0.12, 0.006, titaniumMat);
+  cTableTray.position.set(-0.92, 0.488, 1.16);
+  cTableTray.rotation.y = -0.18;
+  contactZone.add(cTableTray);
 
   // Brass & Linen Floor Lamp beside Lounge Armchair
   const fLampBase = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.24, 0.05, 20), titaniumMat);
@@ -2427,10 +2467,10 @@ export function createPureWorld({ onZoneChange, onSelectProject, onSelectAchieve
   const pentFallback = new THREE.Group();
   contactZone.add(pentFallback);
   const pentPot = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.24, 0.52, 18), creamMat);
-  pentPot.position.set(2.65, 0.26, 0.45);
+  pentPot.position.set(3.25, 0.26, 0.95);
   pentFallback.add(pentPot);
   mountModel('./models/potted_plant_01/potted_plant_01_1k.gltf', contactZone, {
-    pos: [2.65, 0.02, 0.45],
+    pos: [3.25, 0.02, 0.95],
     rotY: 0.85,
     targetSize: 1.56,
     axis: 'y',
@@ -2462,6 +2502,23 @@ export function createPureWorld({ onZoneChange, onSelectProject, onSelectAchieve
   credSculpt.position.set(1.08, 0.91, -0.62);
   credSculpt.rotation.y = -0.3;
   contactZone.add(credSculpt);
+  // Warm Brass Dome Desk Lamp on Credenza Right-Center
+  const credLampBase = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.12, 0.03, 18), titaniumMat);
+  credLampBase.position.set(0.72, 0.795, -0.66);
+  contactZone.add(credLampBase);
+  const credLampStem = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.28, 10), goldMat);
+  credLampStem.position.set(0.72, 0.94, -0.66);
+  contactZone.add(credLampStem);
+  const credLampDome = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.17, 0.12, 20), goldMat);
+  credLampDome.position.set(0.72, 1.09, -0.66);
+  contactZone.add(credLampDome);
+  const credLampBulb = new THREE.Mesh(new THREE.SphereGeometry(0.055, 12, 10), new THREE.MeshBasicMaterial({ color: 0xffdfaa }));
+  credLampBulb.position.set(0.72, 1.03, -0.66);
+  contactZone.add(credLampBulb);
+  // Small Ceramic Vessel on Credenza Left-Center
+  const credVase = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.09, 0.18, 16), creamMat);
+  credVase.position.set(-0.68, 0.87, -0.64);
+  contactZone.add(credVase);
 
   // Lounge Armchair (CC0 Poly Haven ArmChair_01) & Warm Floor Lamp
   const loungeChair = new THREE.Group();
@@ -2478,6 +2535,32 @@ export function createPureWorld({ onZoneChange, onSelectProject, onSelectAchieve
     axis: 'y',
     fallback: loungeChair,
   });
+
+  // Right-Wing Penthouse Lounge Sofa (CC0 Poly Haven Sofa_01) + Travertine Side Table
+  const sofaFallback = new THREE.Group();
+  sofaFallback.position.set(1.75, 0, 1.15);
+  sofaFallback.rotation.y = -0.58;
+  contactZone.add(sofaFallback);
+  const sfBase = rBox(1.85, 0.28, 0.84, 0.08, creamMat);
+  sfBase.position.y = 0.22;
+  sofaFallback.add(sfBase);
+  mountModel('./models/Sofa_01/Sofa_01_1k.gltf', contactZone, {
+    pos: [1.75, 0.02, 1.15],
+    rotY: -0.58,
+    targetSize: 1.95,
+    axis: 'x',
+    fallback: sofaFallback,
+  });
+  const rSideTableTop = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 0.04, 22), creamMat);
+  rSideTableTop.position.set(0.62, 0.48, 1.55);
+  rSideTableTop.castShadow = true;
+  contactZone.add(rSideTableTop);
+  const rSideTablePed = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.16, 0.46, 18), titaniumMat);
+  rSideTablePed.position.set(0.62, 0.24, 1.55);
+  contactZone.add(rSideTablePed);
+  const rSideSculpt = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.075, 0.16, 14), orangeMat);
+  rSideSculpt.position.set(0.62, 0.58, 1.55);
+  contactZone.add(rSideSculpt);
 
   const contactCanvas = document.createElement('canvas');
   contactCanvas.width = 960;
@@ -2970,6 +3053,30 @@ export function createPureWorld({ onZoneChange, onSelectProject, onSelectAchieve
   const p3LeftWall = rBox(0.45, 3.45, 9.6, 0.04, concreteMat, true, true);
   p3LeftWall.position.set(-3.4, 10.78, -2.35);
   houseGroup.add(p3LeftWall);
+  // 3F Penthouse Left Wall Architectural Timber Slat Cladding, Baseboard & Framed Diptych Art
+  const p3LeftBaseboard = rBox(0.06, 0.14, 9.4, 0.01, darkMetalMat, false, true);
+  p3LeftBaseboard.position.set(-3.16, 9.16, -2.35);
+  houseGroup.add(p3LeftBaseboard);
+  for (let lz = -5.4; lz <= 1.2; lz += 0.34) {
+    if (lz > -3.4 && lz < -0.6) continue;
+    const lSlat = rBox(0.05, 3.18, 0.09, 0.01, woodMat, true, true);
+    lSlat.position.set(-3.15, 10.76, lz);
+    houseGroup.add(lSlat);
+  }
+  for (const az of [-2.6, -1.35]) {
+    const artFrame = rBox(0.05, 1.38, 0.96, 0.015, darkMetalMat, true, true);
+    artFrame.position.set(-3.15, 11.02, az);
+    houseGroup.add(artFrame);
+    const artMat = rBox(0.03, 1.22, 0.8, 0.01, creamMat);
+    artMat.position.set(-3.13, 11.02, az);
+    houseGroup.add(artMat);
+    const artAccent = rBox(0.02, 0.62, 0.44, 0.01, az < -2 ? orangeMat : titaniumMat);
+    artAccent.position.set(-3.115, 11.06, az);
+    houseGroup.add(artAccent);
+    const picLight = rBox(0.14, 0.035, 0.46, 0.01, goldMat);
+    picLight.position.set(-3.08, 11.78, az);
+    houseGroup.add(picLight);
+  }
 
   const crownRoofSlab = rBox(14.8, 0.48, 11.4, 0.06, roofPlasterMat);
   crownRoofSlab.position.set(2.4, 12.66, -2.1);
