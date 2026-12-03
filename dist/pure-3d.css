@@ -1084,10 +1084,39 @@ body.is-minimized-house .pure-zone-caption {
     padding: 4px;
     gap: 2px;
     max-width: calc(100vw - 16px);
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .pure-dock::-webkit-scrollbar {
+    display: none;
   }
 
   .pure-dock button {
     padding: 6px 8px;
     font-size: 10px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+}
+
+@media (max-width: 440px) {
+  .pure-brand {
+    height: 30px;
+    padding: 0 9px;
+    font-size: 12px;
+  }
+
+  .pure-day-pill,
+  .pure-house-pill,
+  .pure-cta-pill {
+    padding: 6px 8px;
+    font-size: 9.5px;
+  }
+
+  .pure-hero-copy {
+    bottom: 54px;
+    padding: 10px 12px;
   }
 }

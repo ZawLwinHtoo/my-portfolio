@@ -135,7 +135,9 @@ export function createPureWorld({ onZoneChange, onSelectProject, onSelectAchieve
   document.body.prepend(host);
 
   const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.domElement.style.touchAction = 'none';
+  const maxAniso = Math.min(renderer.capabilities.getMaxAnisotropy(), 8);
   renderer.setClearColor(0xdde6ec, 1);
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -212,6 +214,7 @@ export function createPureWorld({ onZoneChange, onSelectProject, onSelectAchieve
     ctx.fillRect(0, 0, 128, 128);
     const t = new THREE.CanvasTexture(c);
     t.colorSpace = THREE.SRGBColorSpace;
+    t.anisotropy = maxAniso;
     return t;
   }
 
@@ -621,6 +624,7 @@ export function createPureWorld({ onZoneChange, onSelectProject, onSelectAchieve
     }
     const t = new THREE.CanvasTexture(c);
     t.colorSpace = THREE.SRGBColorSpace;
+    t.anisotropy = maxAniso;
     return t;
   }
 
@@ -1120,6 +1124,7 @@ export function createPureWorld({ onZoneChange, onSelectProject, onSelectAchieve
     });
     const t = new THREE.CanvasTexture(c);
     t.colorSpace = THREE.SRGBColorSpace;
+    t.anisotropy = maxAniso;
     return t;
   }
 
@@ -1554,9 +1559,10 @@ export function createPureWorld({ onZoneChange, onSelectProject, onSelectAchieve
 
   function makeAwardBoardTex() {
     const c = document.createElement('canvas');
-    c.width = 1024;
-    c.height = 640;
+    c.width = 2048;
+    c.height = 1280;
     const ctx = c.getContext('2d');
+    ctx.setTransform(2, 0, 0, 2, 0, 0);
     ctx.fillStyle = '#151822';
     ctx.fillRect(0, 0, 1024, 640);
     ctx.strokeStyle = 'rgba(240, 90, 40, 0.45)';
@@ -1593,6 +1599,8 @@ export function createPureWorld({ onZoneChange, onSelectProject, onSelectAchieve
 
     const t = new THREE.CanvasTexture(c);
     t.colorSpace = THREE.SRGBColorSpace;
+    t.minFilter = THREE.LinearMipmapNearestFilter;
+    t.anisotropy = maxAniso;
     return t;
   }
 
@@ -1825,9 +1833,10 @@ export function createPureWorld({ onZoneChange, onSelectProject, onSelectAchieve
 
   function makeProjectBoardTex(p, idx) {
     const c = document.createElement('canvas');
-    c.width = 640;
-    c.height = 800;
+    c.width = 1280;
+    c.height = 1600;
     const ctx = c.getContext('2d');
+    ctx.setTransform(2, 0, 0, 2, 0, 0);
 
     // Sleek dark-graphite architectural showcase card
     const bgGrad = ctx.createLinearGradient(0, 0, 0, 800);
@@ -1989,7 +1998,8 @@ export function createPureWorld({ onZoneChange, onSelectProject, onSelectAchieve
 
     const t = new THREE.CanvasTexture(c);
     t.colorSpace = THREE.SRGBColorSpace;
-    t.anisotropy = Math.min(renderer.capabilities.getMaxAnisotropy(), 4);
+    t.minFilter = THREE.LinearMipmapNearestFilter;
+    t.anisotropy = maxAniso;
     return t;
   }
 
@@ -2153,10 +2163,12 @@ export function createPureWorld({ onZoneChange, onSelectProject, onSelectAchieve
   stackZone.add(sphereDish);
 
   const journeyCanvas = document.createElement('canvas');
-  journeyCanvas.width = 1120;
-  journeyCanvas.height = 560;
+  journeyCanvas.width = 2240;
+  journeyCanvas.height = 1120;
   const journeyTex = new THREE.CanvasTexture(journeyCanvas);
   journeyTex.colorSpace = THREE.SRGBColorSpace;
+  journeyTex.minFilter = THREE.LinearMipmapNearestFilter;
+  journeyTex.anisotropy = maxAniso;
 
   let lastJourneyProfile = null;
   let journeyHoverId = null;
@@ -2173,6 +2185,7 @@ export function createPureWorld({ onZoneChange, onSelectProject, onSelectAchieve
     if (profileData !== undefined) lastJourneyProfile = profileData;
     const pData = lastJourneyProfile;
     const ctx = journeyCanvas.getContext('2d');
+    ctx.setTransform(2, 0, 0, 2, 0, 0);
     const bgGrad = ctx.createLinearGradient(0, 0, 1120, 560);
     bgGrad.addColorStop(0, '#111622');
     bgGrad.addColorStop(1, '#192133');
@@ -2393,6 +2406,7 @@ export function createPureWorld({ onZoneChange, onSelectProject, onSelectAchieve
 
     const t = new THREE.CanvasTexture(c);
     t.colorSpace = THREE.SRGBColorSpace;
+    t.anisotropy = maxAniso;
     return t;
   }
 
@@ -2687,10 +2701,12 @@ export function createPureWorld({ onZoneChange, onSelectProject, onSelectAchieve
   contactZone.add(rSideSculpt);
 
   const contactCanvas = document.createElement('canvas');
-  contactCanvas.width = 960;
-  contactCanvas.height = 540;
+  contactCanvas.width = 1920;
+  contactCanvas.height = 1080;
   const contactTex = new THREE.CanvasTexture(contactCanvas);
   contactTex.colorSpace = THREE.SRGBColorSpace;
+  contactTex.minFilter = THREE.LinearMipmapNearestFilter;
+  contactTex.anisotropy = maxAniso;
   let lastProfileRef = null;
   let contactHoverId = null;
   let contactHitBoxes = [];
@@ -2699,6 +2715,7 @@ export function createPureWorld({ onZoneChange, onSelectProject, onSelectAchieve
     if (profileData !== undefined) lastProfileRef = profileData;
     const pData = lastProfileRef;
     const ctx = contactCanvas.getContext('2d');
+    ctx.setTransform(2, 0, 0, 2, 0, 0);
     // Warm architectural ivory/parchment gallery plaque (distinct from Room 4's dark TV)
     const bgGrad = ctx.createLinearGradient(0, 0, 960, 540);
     bgGrad.addColorStop(0, '#faf6ee');
@@ -3919,8 +3936,8 @@ export function createPureWorld({ onZoneChange, onSelectProject, onSelectAchieve
       name: '05 About & Contact',
       cam: new THREE.Vector3(2.9, 11.05, 4.4),
       look: new THREE.Vector3(0.2, 10.05, -2.4),
-      mCam: new THREE.Vector3(5.0, 11.5, 5.6),
-      mLook: new THREE.Vector3(1.6, 10.1, -2.6),
+      mCam: new THREE.Vector3(4.1, 11.0, 4.0),
+      mLook: new THREE.Vector3(1.5, 10.1, -2.5),
     },
   ];
 
@@ -3987,7 +4004,7 @@ export function createPureWorld({ onZoneChange, onSelectProject, onSelectAchieve
     const look = new THREE.Vector3();
     mesh.getWorldPosition(look);
     const aspect = innerWidth / Math.max(innerHeight, 1);
-    const adjDist = dist * (aspect < 0.9 ? 1.22 : 1);
+    const adjDist = aspect < 0.85 ? dist * Math.min(1.65, 1.05 / Math.max(aspect, 0.45)) : dist;
     const fwd = new THREE.Vector3(Math.sin(rotY), 0, Math.cos(rotY));
     const right = new THREE.Vector3(Math.cos(rotY), 0, -Math.sin(rotY));
     // Shift look slightly right so the zoomed-in 3D object frames cleanly beside the right drawer

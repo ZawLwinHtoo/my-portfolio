@@ -1,4 +1,4 @@
-import { createPureWorld } from './pure-world.js?v=80';
+import { createPureWorld } from './pure-world.js?v=82';
 
 (() => {
   // pure-3d.css?v=20 is preloaded in <head> to prevent old-UI flash on refresh
@@ -381,7 +381,11 @@ import { createPureWorld } from './pure-world.js?v=80';
   function handleZoneChange(idx, _zone, isHouse = false) {
     currentZone = idx;
     document.body.classList.toggle('is-minimized-house', isHouse);
-    zoneBtns.forEach((b, i) => b.setAttribute('aria-current', String(!isHouse && i === idx)));
+    zoneBtns.forEach((b, i) => {
+      const active = !isHouse && i === idx;
+      b.setAttribute('aria-current', String(active));
+      if (active) b.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+    });
     houseBtns.forEach((b) => {
       b.setAttribute('aria-pressed', String(isHouse));
       if (b.classList.contains('pure-house-pill')) {
