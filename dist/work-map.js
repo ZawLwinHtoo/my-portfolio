@@ -8,7 +8,7 @@ import { createPureWorld } from './pure-world.js?v=72';
   ui.className = 'pure-ui';
   ui.innerHTML =
     '<header class="pure-topbar">' +
-    '<a href="#studio" class="pure-brand" data-go-zone="0">ZLH<span>+</span></a>' +
+    '<a href="#studio" class="pure-brand" data-go-zone="0" aria-label="Zaw Lwin Htoo — Studio"><span class="pure-brand-dot" aria-hidden="true"></span>ZLH</a>' +
     '<div class="pure-top-right">' +
     '<span class="pure-hint-pill">Drag to orbit · Scroll or 1–5 to navigate</span>' +
     '<button type="button" class="pure-day-pill" data-toggle-night aria-pressed="false" title="Switch Day / Night sky">☀ Day</button>' +
