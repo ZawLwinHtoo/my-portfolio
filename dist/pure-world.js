@@ -2314,10 +2314,10 @@ export function createPureWorld({ onZoneChange, onSelectProject, onSelectAchieve
   contactFloorInlay.position.set(-0.55, 0.01, 0.55);
   contactZone.add(contactFloorInlay);
 
-  const contactRugBase = rBox(6.9, 0.022, 4.7, 0.08, new THREE.MeshStandardMaterial({ color: 0x262a34, roughness: 0.94 }), false, true);
+  const contactRugBase = rBox(6.9, 0.022, 4.7, 0.08, new THREE.MeshStandardMaterial({ color: 0x22262f, roughness: 0.94 }), false, true);
   contactRugBase.position.set(0, 0.022, 0.4);
   contactZone.add(contactRugBase);
-  const contactRug = rBox(6.3, 0.026, 4.1, 0.06, new THREE.MeshStandardMaterial({ color: 0xe6dfd3, roughness: 0.94 }), false, true);
+  const contactRug = rBox(6.3, 0.026, 4.1, 0.06, new THREE.MeshStandardMaterial({ color: 0x4e4843, roughness: 0.95 }), false, true);
   contactRug.position.set(0, 0.025, 0.4);
   contactZone.add(contactRug);
 
@@ -2344,13 +2344,14 @@ export function createPureWorld({ onZoneChange, onSelectProject, onSelectAchieve
   }
 
   // Full Penthouse Interior Ceiling + Overhead Soffit, Linear Cove & Matte-Black Track Spotlights
-  const cCeiling = rBox(14.2, 0.18, 10.4, 0.04, creamMat, false, true);
+  const warmPlasterMat = new THREE.MeshStandardMaterial({ color: 0xc8bca8, roughness: 0.86 });
+  const cCeiling = rBox(14.2, 0.18, 10.4, 0.04, warmPlasterMat, false, true);
   cCeiling.position.set(-1.4, 3.76, 1.2);
   contactZone.add(cCeiling);
   const cBackHeader = rBox(11.6, 3.85, 0.16, 0.04, new THREE.MeshStandardMaterial({ color: 0x232730, roughness: 0.78 }), false, true);
   cBackHeader.position.set(-0.6, 1.92, -1.68);
   contactZone.add(cBackHeader);
-  const cSoffit = rBox(7.4, 0.14, 2.2, 0.04, creamMat, false, true);
+  const cSoffit = rBox(7.4, 0.14, 2.2, 0.04, warmPlasterMat, false, true);
   cSoffit.position.set(0, 3.62, -0.65);
   contactZone.add(cSoffit);
   const cSoffitCove = new THREE.Mesh(new THREE.BoxGeometry(6.8, 0.03, 0.06), new THREE.MeshBasicMaterial({ color: 0xffd79b }));
@@ -2440,7 +2441,7 @@ export function createPureWorld({ onZoneChange, onSelectProject, onSelectAchieve
   const cCoaster = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.085, 0.012, 16), goldMat);
   cCoaster.position.set(-0.85, 0.485, 0.92);
   contactZone.add(cCoaster);
-  const cTableBook = rBox(0.32, 0.032, 0.24, 0.008, creamMat);
+  const cTableBook = rBox(0.32, 0.032, 0.24, 0.008, new THREE.MeshStandardMaterial({ color: 0x3a3f4a, roughness: 0.72 }));
   cTableBook.position.set(-1.12, 0.495, 1.04);
   cTableBook.rotation.y = 0.28;
   contactZone.add(cTableBook);
@@ -2449,14 +2450,14 @@ export function createPureWorld({ onZoneChange, onSelectProject, onSelectAchieve
   cTableTray.rotation.y = -0.18;
   contactZone.add(cTableTray);
 
-  // Brass & Linen Floor Lamp beside Lounge Armchair
+  // Brass & Warm Linen Floor Lamp beside Lounge Armchair
   const fLampBase = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.24, 0.05, 20), titaniumMat);
   fLampBase.position.set(-2.75, 0.025, 0.25);
   contactZone.add(fLampBase);
   const fLampPole = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 1.95, 10), goldMat);
   fLampPole.position.set(-2.75, 1.0, 0.25);
   contactZone.add(fLampPole);
-  const fLampShade = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.34, 0.36, 24), creamMat);
+  const fLampShade = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.34, 0.36, 24), new THREE.MeshStandardMaterial({ color: 0xcbb99f, roughness: 0.78 }));
   fLampShade.position.set(-2.58, 1.98, 0.32);
   contactZone.add(fLampShade);
   const fLampGlow = new THREE.PointLight(0xffcf88, 5, 6);
@@ -2551,7 +2552,7 @@ export function createPureWorld({ onZoneChange, onSelectProject, onSelectAchieve
     axis: 'x',
     fallback: sofaFallback,
   });
-  const rSideTableTop = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 0.04, 22), creamMat);
+  const rSideTableTop = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 0.04, 22), woodMat);
   rSideTableTop.position.set(0.62, 0.48, 1.55);
   rSideTableTop.castShadow = true;
   contactZone.add(rSideTableTop);
@@ -3053,28 +3054,32 @@ export function createPureWorld({ onZoneChange, onSelectProject, onSelectAchieve
   const p3LeftWall = rBox(0.45, 3.45, 9.6, 0.04, concreteMat, true, true);
   p3LeftWall.position.set(-3.4, 10.78, -2.35);
   houseGroup.add(p3LeftWall);
-  // 3F Penthouse Left Wall Architectural Timber Slat Cladding, Baseboard & Framed Diptych Art
+  // 3F Penthouse Left Wall Charcoal Slate Panel, Timber Slat Cladding, Baseboard & Framed Diptych Art
+  const p3LeftSlate = rBox(0.03, 3.36, 9.48, 0.01, new THREE.MeshStandardMaterial({ color: 0x262b35, roughness: 0.78 }), false, true);
+  p3LeftSlate.position.set(-3.17, 10.76, -2.35);
+  houseGroup.add(p3LeftSlate);
   const p3LeftBaseboard = rBox(0.06, 0.14, 9.4, 0.01, darkMetalMat, false, true);
-  p3LeftBaseboard.position.set(-3.16, 9.16, -2.35);
+  p3LeftBaseboard.position.set(-3.14, 9.16, -2.35);
   houseGroup.add(p3LeftBaseboard);
   for (let lz = -5.4; lz <= 1.2; lz += 0.34) {
     if (lz > -3.4 && lz < -0.6) continue;
     const lSlat = rBox(0.05, 3.18, 0.09, 0.01, woodMat, true, true);
-    lSlat.position.set(-3.15, 10.76, lz);
+    lSlat.position.set(-3.13, 10.76, lz);
     houseGroup.add(lSlat);
   }
+  const p3ArtMat = new THREE.MeshStandardMaterial({ color: 0xcbbfa8, roughness: 0.82 });
   for (const az of [-2.6, -1.35]) {
     const artFrame = rBox(0.05, 1.38, 0.96, 0.015, darkMetalMat, true, true);
-    artFrame.position.set(-3.15, 11.02, az);
+    artFrame.position.set(-3.13, 11.02, az);
     houseGroup.add(artFrame);
-    const artMat = rBox(0.03, 1.22, 0.8, 0.01, creamMat);
-    artMat.position.set(-3.13, 11.02, az);
+    const artMat = rBox(0.03, 1.22, 0.8, 0.01, p3ArtMat);
+    artMat.position.set(-3.11, 11.02, az);
     houseGroup.add(artMat);
     const artAccent = rBox(0.02, 0.62, 0.44, 0.01, az < -2 ? orangeMat : titaniumMat);
-    artAccent.position.set(-3.115, 11.06, az);
+    artAccent.position.set(-3.095, 11.06, az);
     houseGroup.add(artAccent);
     const picLight = rBox(0.14, 0.035, 0.46, 0.01, goldMat);
-    picLight.position.set(-3.08, 11.78, az);
+    picLight.position.set(-3.06, 11.78, az);
     houseGroup.add(picLight);
   }
 
