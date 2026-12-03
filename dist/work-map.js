@@ -1,4 +1,4 @@
-import { createPureWorld } from './pure-world.js?v=82';
+import { createPureWorld } from './pure-world.js?v=83';
 
 (() => {
   // pure-3d.css?v=20 is preloaded in <head> to prevent old-UI flash on refresh
@@ -623,4 +623,8 @@ import { createPureWorld } from './pure-world.js?v=82';
 
   renderProjects();
   if (profile) world.updateProfileData(profile);
+  window.addEventListener('resize', () => {
+    const activeBtn = ui.querySelector('.pure-dock [aria-current="true"]');
+    activeBtn?.scrollIntoView({ inline: 'center', block: 'nearest' });
+  });
 })();

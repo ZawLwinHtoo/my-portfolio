@@ -135,7 +135,7 @@ export function createPureWorld({ onZoneChange, onSelectProject, onSelectAchieve
   document.body.prepend(host);
 
   const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.setPixelRatio(Math.min(devicePixelRatio, innerWidth > 1440 ? 1.6 : 2));
   renderer.domElement.style.touchAction = 'none';
   const maxAniso = Math.min(renderer.capabilities.getMaxAnisotropy(), 8);
   renderer.setClearColor(0xdde6ec, 1);
@@ -4086,6 +4086,7 @@ export function createPureWorld({ onZoneChange, onSelectProject, onSelectAchieve
     const next = Boolean(enabled);
     if (next === houseMode) return;
     houseMode = next;
+    nightDirty = true;
     houseZoom = 1;
     targetHouseZoom = 1;
     const z = houseMode ? HOUSE_VIEW : ZONES[activeZone];
@@ -4106,7 +4107,18 @@ export function createPureWorld({ onZoneChange, onSelectProject, onSelectAchieve
     { passive: true }
   );
 
+  const activePointers = new Map();
+  let lastPinchDist = 0;
+  let lastHoverRayAt = 0;
+
   renderer.domElement.addEventListener('pointerdown', (e) => {
+    activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (activePointers.size === 2) {
+      const pts = [...activePointers.values()];
+      lastPinchDist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+      dragging = false;
+      return;
+    }
     dragging = true;
     downPos = { x: e.clientX, y: e.clientY };
     lastPos = { x: e.clientX, y: e.clientY };
@@ -4118,6 +4130,19 @@ export function createPureWorld({ onZoneChange, onSelectProject, onSelectAchieve
   });
 
   renderer.domElement.addEventListener('pointermove', (e) => {
+    if (activePointers.has(e.pointerId)) {
+      activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    }
+    if (activePointers.size === 2 && houseMode) {
+      const pts = [...activePointers.values()];
+      const pinchDist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+      if (lastPinchDist > 0) {
+        const delta = lastPinchDist - pinchDist;
+        targetHouseZoom = THREE.MathUtils.clamp(targetHouseZoom + delta * 0.0032, 0.52, 1.55);
+      }
+      lastPinchDist = pinchDist;
+      return;
+    }
     const r = renderer.domElement.getBoundingClientRect();
     ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
     pointerNdcX = ndc.x;
@@ -4135,6 +4160,9 @@ export function createPureWorld({ onZoneChange, onSelectProject, onSelectAchieve
       clampOrbitTargets();
       lastPos = { x: e.clientX, y: e.clientY };
     } else if (e.pointerType === 'mouse') {
+      const now = performance.now();
+      if (now - lastHoverRayAt < 45) return;
+      lastHoverRayAt = now;
       raycaster.setFromCamera(ndc, camera);
       const targets = houseMode
         ? roomPads
@@ -4181,6 +4209,8 @@ export function createPureWorld({ onZoneChange, onSelectProject, onSelectAchieve
   });
 
   function finishPointer(e) {
+    activePointers.delete(e.pointerId);
+    if (activePointers.size < 2) lastPinchDist = 0;
     if (!dragging) return;
     dragging = false;
     host.classList.remove('is-dragging');
@@ -4275,6 +4305,7 @@ export function createPureWorld({ onZoneChange, onSelectProject, onSelectAchieve
   renderer.domElement.addEventListener('pointercancel', finishPointer);
 
   function resize() {
+    renderer.setPixelRatio(Math.min(devicePixelRatio, innerWidth > 1440 ? 1.6 : 2));
     renderer.setSize(innerWidth, innerHeight, false);
     syncCameraFov();
   }
@@ -4284,6 +4315,10 @@ export function createPureWorld({ onZoneChange, onSelectProject, onSelectAchieve
   let last = performance.now();
   let elapsed = 0;
   let screenTick = 0;
+  let estateFadeDone = false;
+  let prevShowShell = null;
+  let nightDirty = true;
+  const tmpPinVec = new THREE.Vector3();
 
   function draw(now) {
     raf = requestAnimationFrame(draw);
@@ -4386,78 +4421,100 @@ export function createPureWorld({ onZoneChange, onSelectProject, onSelectAchieve
       skyMat.opacity = THREE.MathUtils.damp(skyMat.opacity, 1, 4.5, dt);
       skyDome.visible = true;
 
-      estateFadeMats.forEach(([mat, maxOp]) => {
-        mat.opacity = THREE.MathUtils.damp(mat.opacity, maxOp, 5.0, dt);
-        if (maxOp >= 0.99 && mat.opacity > 0.985) {
-          mat.transparent = false;
-          mat.depthWrite = true;
-        }
-      });
-      estateExtraMats.forEach((mat) => {
-        const target = mat.userData.baseOp;
-        mat.opacity = THREE.MathUtils.damp(mat.opacity, target, 5.0, dt);
-        if (!mat.userData.origTrans) {
-          mat.transparent = mat.opacity < 0.985;
-          mat.depthWrite = mat.opacity > 0.75;
-        }
-      });
+      if (!estateFadeDone) {
+        let allSettled = true;
+        estateFadeMats.forEach(([mat, maxOp]) => {
+          mat.opacity = THREE.MathUtils.damp(mat.opacity, maxOp, 5.0, dt);
+          if (Math.abs(mat.opacity - maxOp) > 0.004) allSettled = false;
+          if (maxOp >= 0.99 && mat.opacity > 0.985) {
+            mat.transparent = false;
+            mat.depthWrite = true;
+          }
+        });
+        estateExtraMats.forEach((mat) => {
+          const target = mat.userData.baseOp;
+          mat.opacity = THREE.MathUtils.damp(mat.opacity, target, 5.0, dt);
+          if (Math.abs(mat.opacity - target) > 0.004) allSettled = false;
+          if (!mat.userData.origTrans) {
+            mat.transparent = mat.opacity < 0.985;
+            mat.depthWrite = mat.opacity > 0.75;
+          }
+        });
+        if (allSettled) estateFadeDone = true;
+      }
       estateGroup.visible = true;
       poolWater.position.y = 0.34 + Math.sin(elapsed * 2.1) * 0.012;
       waterNormalTex.offset.x += dt * 0.06;
       waterNormalTex.offset.y += dt * 0.04;
 
       const showShell = roofDarkMat.opacity > 0.02;
-      shellParts.forEach((p) => {
-        p.visible = showShell;
-      });
-      gardenGroups.forEach((g) => {
-        g.visible = true;
-      });
+      if (showShell !== prevShowShell) {
+        prevShowShell = showShell;
+        shellParts.forEach((p) => {
+          p.visible = showShell;
+        });
+      }
+      heroWarmGlow.visible = activeZone === 0 || houseMode;
+      fLampGlow.visible = activeZone === 4 || houseMode;
       const targetGlow = houseMode ? (nightMode ? 72 : 48) : (nightMode ? 18 : 8);
       villaGlow1.intensity = THREE.MathUtils.damp(villaGlow1.intensity, targetGlow, 5, dt);
       villaGlow2.intensity = THREE.MathUtils.damp(villaGlow2.intensity, targetGlow, 5, dt);
       villaGlow3.intensity = THREE.MathUtils.damp(villaGlow3.intensity, targetGlow * 0.85, 5, dt);
 
       // Smooth Day <-> Night Sky, Sun, Moon, Stars & City Window Lighting
-      nightBlend = THREE.MathUtils.damp(nightBlend, nightMode ? 1 : 0, isReduced ? 60 : 3.8, dt);
-      nightSkyMat.opacity = nightBlend;
-      nightSkyDome.visible = nightBlend > 0.01;
-      sunOrbMat.opacity = Math.max(0, 1 - nightBlend * 1.4);
-      sunHaloMat.opacity = sunOrbMat.opacity * 0.95;
-      sunBloomMat.opacity = sunOrbMat.opacity * 0.9;
-      sunGroup.visible = sunOrbMat.opacity > 0.02;
-      sunGroup.position.set(-102, 37 - nightBlend * 32, -88);
-      sunRim.intensity = Math.max(0, 1.75 * (1 - nightBlend * 1.25));
-      sunBeamMat.opacity = Math.max(0, 0.38 * (1 - nightBlend * 1.35)) * (houseMode ? 0.25 : 1);
-      sunFloorPatchMat.opacity = Math.max(0, 0.58 * (1 - nightBlend * 1.35)) * (houseMode ? 0.2 : 1);
-      sunBeams.visible = sunBeamMat.opacity > 0.01;
+      const nightTarget = nightMode ? 1 : 0;
+      if (nightDirty || Math.abs(nightBlend - nightTarget) > 0.0008) {
+        nightBlend = THREE.MathUtils.damp(nightBlend, nightTarget, isReduced ? 60 : 3.8, dt);
+        if (Math.abs(nightBlend - nightTarget) <= 0.0008) {
+          nightBlend = nightTarget;
+          nightDirty = false;
+        }
+        nightSkyMat.opacity = nightBlend;
+        nightSkyDome.visible = nightBlend > 0.01;
+        sunOrbMat.opacity = Math.max(0, 1 - nightBlend * 1.4);
+        sunHaloMat.opacity = sunOrbMat.opacity * 0.95;
+        sunBloomMat.opacity = sunOrbMat.opacity * 0.9;
+        sunGroup.visible = sunOrbMat.opacity > 0.02;
+        sunGroup.position.set(-102, 37 - nightBlend * 32, -88);
+        sunRim.intensity = Math.max(0, 1.75 * (1 - nightBlend * 1.25));
+        sunRim.visible = sunRim.intensity > 0.01;
+        sunBeamMat.opacity = Math.max(0, 0.38 * (1 - nightBlend * 1.35)) * (houseMode ? 0.25 : 1);
+        sunFloorPatchMat.opacity = Math.max(0, 0.58 * (1 - nightBlend * 1.35)) * (houseMode ? 0.2 : 1);
+        sunBeams.visible = sunBeamMat.opacity > 0.01;
 
-      const moonVis = Math.max(0, (nightBlend - 0.15) / 0.85);
-      moonOrbMat.opacity = moonVis;
-      moonHaloMat.opacity = moonVis * 0.85;
-      moonGroup.visible = moonVis > 0.02;
-      moonGroup.position.y = 14 + moonVis * 21;
-      starMat.opacity = moonVis * 0.85;
-      starField.visible = moonVis > 0.02;
-      cloudMat.opacity = Math.max(0, 1 - nightBlend * 1.35) * 0.42;
-      skyClouds.forEach((c) => {
-        c.sp.visible = cloudMat.opacity > 0.02;
-        if (!isReduced) c.sp.position.x = c.baseX + Math.sin(elapsed * 0.045 * c.spd + c.baseX) * 6.5;
-      });
+        const moonVis = Math.max(0, (nightBlend - 0.15) / 0.85);
+        moonOrbMat.opacity = moonVis;
+        moonHaloMat.opacity = moonVis * 0.85;
+        moonGroup.visible = moonVis > 0.02;
+        moonGroup.position.y = 14 + moonVis * 21;
+        starMat.opacity = moonVis * 0.85;
+        starField.visible = moonVis > 0.02;
+        cloudMat.opacity = Math.max(0, 1 - nightBlend * 1.35) * 0.42;
 
-      cityMat.emissiveIntensity = 0.08 + nightBlend * 1.35;
-      scene.environmentIntensity = 1.12 - nightBlend * 0.76;
-      hemi.intensity = 0.78 - nightBlend * 0.34;
-      sun.intensity = 3.25 - nightBlend * 2.1;
-      const sunC = (draw._sunC || (draw._sunC = new THREE.Color())).setHex(0xffcf78);
-      const moonC = (draw._moonC || (draw._moonC = new THREE.Color())).setHex(0x7aa2e3);
-      sun.color.copy(sunC).lerp(moonC, nightBlend);
-      const fogDay = (draw._fogD || (draw._fogD = new THREE.Color())).setHex(0xe8d9c6);
-      const fogNight = (draw._fogN || (draw._fogN = new THREE.Color())).setHex(0x10182b);
-      scene.fog.color.copy(fogDay).lerp(fogNight, nightBlend);
-      scene.fog.near = 115 - nightBlend * 48;
-      scene.fog.far = 290 - nightBlend * 110;
-      scene.background.copy(scene.fog.color);
+        cityMat.emissiveIntensity = 0.08 + nightBlend * 1.35;
+        scene.environmentIntensity = 1.12 - nightBlend * 0.76;
+        hemi.intensity = 0.78 - nightBlend * 0.34;
+        sun.intensity = 3.25 - nightBlend * 2.1;
+        const sunC = (draw._sunC || (draw._sunC = new THREE.Color())).setHex(0xffcf78);
+        const moonC = (draw._moonC || (draw._moonC = new THREE.Color())).setHex(0x7aa2e3);
+        sun.color.copy(sunC).lerp(moonC, nightBlend);
+        const fogDay = (draw._fogD || (draw._fogD = new THREE.Color())).setHex(0xe8d9c6);
+        const fogNight = (draw._fogN || (draw._fogN = new THREE.Color())).setHex(0x10182b);
+        scene.fog.color.copy(fogDay).lerp(fogNight, nightBlend);
+        scene.fog.near = 115 - nightBlend * 48;
+        scene.fog.far = 290 - nightBlend * 110;
+        scene.background.copy(scene.fog.color);
+      }
+      if (cloudMat.opacity > 0.02) {
+        skyClouds.forEach((c) => {
+          c.sp.visible = true;
+          if (!isReduced) c.sp.position.x = c.baseX + Math.sin(elapsed * 0.045 * c.spd + c.baseX) * 6.5;
+        });
+      } else {
+        skyClouds.forEach((c) => {
+          c.sp.visible = false;
+        });
+      }
 
       // Constant unified architectural daylight & warm limestone/slate palette across Overview + Rooms 01–05
       const slTarget = (draw._c3 || (draw._c3 = new THREE.Color())).setHex(houseMode ? 0xf5f2ec : 0xebe4d9);
@@ -4547,13 +4604,13 @@ export function createPureWorld({ onZoneChange, onSelectProject, onSelectAchieve
 
     if (onProjectPins && houseMode) {
       const projected = VILLA_PINS.map((pin) => {
-        const v = pin.world.clone().project(camera);
+        tmpPinVec.copy(pin.world).project(camera);
         return {
           zone: pin.zone,
           label: pin.label,
-          x: (v.x * 0.5 + 0.5) * innerWidth,
-          y: (-v.y * 0.5 + 0.5) * innerHeight,
-          visible: v.z < 1 && roofDarkMat.opacity > 0.35,
+          x: (tmpPinVec.x * 0.5 + 0.5) * innerWidth,
+          y: (-tmpPinVec.y * 0.5 + 0.5) * innerHeight,
+          visible: tmpPinVec.z < 1 && roofDarkMat.opacity > 0.35,
         };
       });
       onProjectPins(projected);
@@ -4571,6 +4628,7 @@ export function createPureWorld({ onZoneChange, onSelectProject, onSelectAchieve
     isHouseMode: () => houseMode,
     setNightMode(enabled) {
       nightMode = Boolean(enabled);
+      nightDirty = true;
     },
     isNightMode: () => nightMode,
     setCharacterAction,
