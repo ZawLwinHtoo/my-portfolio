@@ -159,22 +159,24 @@ export function createPureWorld({ onZoneChange, onSelectProject, onSelectAchieve
   }
   syncCameraFov();
 
-  // Soft gradient daylight Sky Dome (cool steel-blue zenith melting into natural horizon mist)
+  // Golden-Hour Sunset Sky Dome (soft late-afternoon blue zenith melting into warm amber-peach horizon)
   const skyCanvas = document.createElement('canvas');
   skyCanvas.width = 16;
   skyCanvas.height = 256;
   const sCtx = skyCanvas.getContext('2d');
   const sGrad = sCtx.createLinearGradient(0, 0, 0, 256);
-  sGrad.addColorStop(0.0, '#729dc4');
-  sGrad.addColorStop(0.38, '#b5cfe3');
-  sGrad.addColorStop(0.55, '#dfe5e7');
-  sGrad.addColorStop(1.0, '#d8d3ca');
+  sGrad.addColorStop(0.0, '#5f8cb8');
+  sGrad.addColorStop(0.35, '#9ec0db');
+  sGrad.addColorStop(0.47, '#e6c9aa');
+  sGrad.addColorStop(0.56, '#f3d3a2');
+  sGrad.addColorStop(1.0, '#dec9b0');
   sCtx.fillStyle = sGrad;
   sCtx.fillRect(0, 0, 16, 256);
   const skyTex = new THREE.CanvasTexture(skyCanvas);
   skyTex.colorSpace = THREE.SRGBColorSpace;
-  const skyMat = new THREE.MeshBasicMaterial({ map: skyTex, side: THREE.BackSide, fog: false, transparent: true, opacity: 1 });
+  const skyMat = new THREE.MeshBasicMaterial({ map: skyTex, side: THREE.BackSide, fog: false, transparent: true, opacity: 1, depthWrite: false });
   const skyDome = new THREE.Mesh(new THREE.SphereGeometry(148, 32, 20), skyMat);
+  skyDome.renderOrder = -10;
   scene.add(skyDome);
 
   // Night Sky Dome, Sun, Moon & Twinkling Starfield (Day <-> Night toggle)
@@ -194,6 +196,7 @@ export function createPureWorld({ onZoneChange, onSelectProject, onSelectAchieve
   const nightSkyMat = new THREE.MeshBasicMaterial({ map: nightTex, side: THREE.BackSide, fog: false, transparent: true, opacity: 0, depthWrite: false });
   const nightSkyDome = new THREE.Mesh(new THREE.SphereGeometry(146, 32, 20), nightSkyMat);
   nightSkyDome.visible = false;
+  nightSkyDome.renderOrder = -9;
   scene.add(nightSkyDome);
 
   function makeOrbGlowTex(innerCol, midCol) {
@@ -212,9 +215,15 @@ export function createPureWorld({ onZoneChange, onSelectProject, onSelectAchieve
     return t;
   }
 
-  const sunOrbMat = new THREE.MeshBasicMaterial({ color: 0xfff8dc, fog: false, transparent: true, opacity: 1 });
+  const sunOrbMat = new THREE.SpriteMaterial({
+    map: makeOrbGlowTex('rgba(255,250,210,1)', 'rgba(255,204,88,0.88)'),
+    fog: false,
+    transparent: true,
+    opacity: 1,
+    depthWrite: false,
+  });
   const sunHaloMat = new THREE.SpriteMaterial({
-    map: makeOrbGlowTex('rgba(255,232,165,0.92)', 'rgba(255,196,105,0.28)'),
+    map: makeOrbGlowTex('rgba(255,208,104,0.78)', 'rgba(255,168,68,0.26)'),
     fog: false,
     transparent: true,
     opacity: 0.95,
@@ -222,21 +231,27 @@ export function createPureWorld({ onZoneChange, onSelectProject, onSelectAchieve
     blending: THREE.AdditiveBlending,
   });
   const sunBloomMat = new THREE.SpriteMaterial({
-    map: makeOrbGlowTex('rgba(255,215,135,0.42)', 'rgba(255,180,90,0.08)'),
+    map: makeOrbGlowTex('rgba(255,182,88,0.42)', 'rgba(255,148,62,0.08)'),
     fog: false,
     transparent: true,
-    opacity: 0.85,
+    opacity: 0.9,
     depthWrite: false,
     blending: THREE.AdditiveBlending,
   });
   const sunGroup = new THREE.Group();
-  sunGroup.position.set(-52, 6.8, -19);
-  sunGroup.add(new THREE.Mesh(new THREE.SphereGeometry(2.6, 24, 18), sunOrbMat));
+  // Positioned far behind all skyscrapers (distance ~140, inside 148-radius skyDome) in open upper-left sky
+  sunGroup.position.set(-102, 37, -88);
+  const sunCore = new THREE.Sprite(sunOrbMat);
+  sunCore.scale.set(16, 16, 1);
+  sunCore.renderOrder = -5;
+  sunGroup.add(sunCore);
   const sunHalo = new THREE.Sprite(sunHaloMat);
-  sunHalo.scale.set(15, 15, 1);
+  sunHalo.scale.set(36, 36, 1);
+  sunHalo.renderOrder = -4;
   sunGroup.add(sunHalo);
   const sunBloom = new THREE.Sprite(sunBloomMat);
-  sunBloom.scale.set(34, 34, 1);
+  sunBloom.scale.set(76, 76, 1);
+  sunBloom.renderOrder = -3;
   sunGroup.add(sunBloom);
   scene.add(sunGroup);
 
@@ -422,7 +437,7 @@ export function createPureWorld({ onZoneChange, onSelectProject, onSelectAchieve
   // Golden-Hour Architectural Lighting (higher contrast shadows for realistic arch-viz depth)
   const hemi = new THREE.HemisphereLight(0xdce8f4, 0x52564a, 0.78);
   scene.add(hemi);
-  const sun = new THREE.DirectionalLight(0xffe2b0, 3.1);
+  const sun = new THREE.DirectionalLight(0xffcf78, 3.25);
   sun.position.set(24, 19, 20);
   sun.castShadow = true;
   sun.shadow.mapSize.set(1024, 1024);
@@ -435,20 +450,20 @@ export function createPureWorld({ onZoneChange, onSelectProject, onSelectAchieve
   sun.shadow.bias = -0.0003;
   scene.add(sun);
 
-  // Secondary warm golden sunlight key coming from the visible sun's direction (-48, 12, -38)
-  const sunRim = new THREE.DirectionalLight(0xffcf88, 1.45);
-  sunRim.position.set(-34, 14, -26);
+  // Secondary warm golden-sunset key coming from the sun's direction (-76, 36, -108)
+  const sunRim = new THREE.DirectionalLight(0xffb454, 1.75);
+  sunRim.position.set(-45, 22, -38);
   scene.add(sunRim);
 
-  // Volumetric daytime sunlight shafts streaming through the Room 1 panoramic window
+  // Volumetric golden-sunset sunlight shafts streaming through the Room 1 panoramic window
   const beamCanvas = document.createElement('canvas');
   beamCanvas.width = 128;
   beamCanvas.height = 256;
   const bCtx = beamCanvas.getContext('2d');
   const bGrad = bCtx.createLinearGradient(0, 0, 0, 256);
-  bGrad.addColorStop(0, 'rgba(255, 226, 168, 0.42)');
-  bGrad.addColorStop(0.55, 'rgba(255, 214, 142, 0.14)');
-  bGrad.addColorStop(1, 'rgba(255, 214, 142, 0)');
+  bGrad.addColorStop(0, 'rgba(255, 212, 118, 0.45)');
+  bGrad.addColorStop(0.55, 'rgba(255, 178, 72, 0.16)');
+  bGrad.addColorStop(1, 'rgba(255, 178, 72, 0)');
   bCtx.fillStyle = bGrad;
   bCtx.fillRect(0, 0, 128, 256);
   const bSide = bCtx.createLinearGradient(0, 0, 128, 0);
@@ -476,9 +491,9 @@ export function createPureWorld({ onZoneChange, onSelectProject, onSelectAchieve
     sunBeams.add(beam);
   }
   const sunFloorPatchMat = new THREE.MeshBasicMaterial({
-    map: makeOrbGlowTex('rgba(255, 224, 158, 0.44)', 'rgba(255, 200, 118, 0.14)'),
+    map: makeOrbGlowTex('rgba(255, 206, 112, 0.48)', 'rgba(255, 174, 78, 0.16)'),
     transparent: true,
-    opacity: 0.55,
+    opacity: 0.58,
     depthWrite: false,
     blending: THREE.AdditiveBlending,
   });
@@ -4392,17 +4407,12 @@ export function createPureWorld({ onZoneChange, onSelectProject, onSelectAchieve
       nightSkyDome.visible = nightBlend > 0.01;
       sunOrbMat.opacity = Math.max(0, 1 - nightBlend * 1.4);
       sunHaloMat.opacity = sunOrbMat.opacity * 0.95;
-      sunBloomMat.opacity = sunOrbMat.opacity * 0.82;
+      sunBloomMat.opacity = sunOrbMat.opacity * 0.9;
       sunGroup.visible = sunOrbMat.opacity > 0.02;
-      const targetSunX = houseMode ? -58 : -52;
-      const targetSunY = (houseMode ? 21.5 : 6.8) - nightBlend * 18;
-      const targetSunZ = houseMode ? -24 : -19;
-      sunGroup.position.x = THREE.MathUtils.damp(sunGroup.position.x, targetSunX, 4.5, dt);
-      sunGroup.position.y = THREE.MathUtils.damp(sunGroup.position.y, targetSunY, 4.5, dt);
-      sunGroup.position.z = THREE.MathUtils.damp(sunGroup.position.z, targetSunZ, 4.5, dt);
-      sunRim.intensity = Math.max(0, 1.45 * (1 - nightBlend * 1.25));
+      sunGroup.position.set(-102, 37 - nightBlend * 32, -88);
+      sunRim.intensity = Math.max(0, 1.75 * (1 - nightBlend * 1.25));
       sunBeamMat.opacity = Math.max(0, 0.38 * (1 - nightBlend * 1.35)) * (houseMode ? 0.25 : 1);
-      sunFloorPatchMat.opacity = Math.max(0, 0.55 * (1 - nightBlend * 1.35)) * (houseMode ? 0.2 : 1);
+      sunFloorPatchMat.opacity = Math.max(0, 0.58 * (1 - nightBlend * 1.35)) * (houseMode ? 0.2 : 1);
       sunBeams.visible = sunBeamMat.opacity > 0.01;
 
       const moonVis = Math.max(0, (nightBlend - 0.15) / 0.85);
@@ -4421,11 +4431,11 @@ export function createPureWorld({ onZoneChange, onSelectProject, onSelectAchieve
       cityMat.emissiveIntensity = 0.08 + nightBlend * 1.35;
       scene.environmentIntensity = 1.12 - nightBlend * 0.76;
       hemi.intensity = 0.78 - nightBlend * 0.34;
-      sun.intensity = 3.1 - nightBlend * 1.95;
-      const sunC = (draw._sunC || (draw._sunC = new THREE.Color())).setHex(0xffe2b0);
+      sun.intensity = 3.25 - nightBlend * 2.1;
+      const sunC = (draw._sunC || (draw._sunC = new THREE.Color())).setHex(0xffcf78);
       const moonC = (draw._moonC || (draw._moonC = new THREE.Color())).setHex(0x7aa2e3);
       sun.color.copy(sunC).lerp(moonC, nightBlend);
-      const fogDay = (draw._fogD || (draw._fogD = new THREE.Color())).setHex(0xdbeaf6);
+      const fogDay = (draw._fogD || (draw._fogD = new THREE.Color())).setHex(0xe8d9c6);
       const fogNight = (draw._fogN || (draw._fogN = new THREE.Color())).setHex(0x10182b);
       scene.fog.color.copy(fogDay).lerp(fogNight, nightBlend);
       scene.fog.near = 115 - nightBlend * 48;

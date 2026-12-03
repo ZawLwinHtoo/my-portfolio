@@ -1,4 +1,4 @@
-import { createPureWorld } from './pure-world.js?v=76';
+import { createPureWorld } from './pure-world.js?v=80';
 
 (() => {
   // pure-3d.css?v=20 is preloaded in <head> to prevent old-UI flash on refresh
