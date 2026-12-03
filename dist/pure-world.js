@@ -1142,15 +1142,15 @@ export function createPureWorld({ onZoneChange, onSelectProject, onSelectAchieve
   // Stylized 3D Developer Character seated on the studio chair
   const skinMat = new THREE.MeshStandardMaterial({ color: 0xe6b996, roughness: 0.62 });
   const hairMat = new THREE.MeshStandardMaterial({ color: 0x1c1b22, roughness: 0.72 });
-  const pantsMat = new THREE.MeshStandardMaterial({ color: 0x222632, roughness: 0.82 });
-  const jacketMat = new THREE.MeshStandardMaterial({ color: 0x4b6054, roughness: 0.78 });
+  const pantsMat = new THREE.MeshStandardMaterial({ color: 0x252936, roughness: 0.8 });
+  const bomberBodyMat = new THREE.MeshStandardMaterial({ color: 0x1b1e27, roughness: 0.58, metalness: 0.08 });
+  const bomberSleeveMat = new THREE.MeshStandardMaterial({ color: 0xe8dfd1, roughness: 0.72 });
   const teeMat = new THREE.MeshStandardMaterial({ color: 0xf1ece3, roughness: 0.74 });
-  const sneakerUpperMat = new THREE.MeshStandardMaterial({ color: 0x2a2f3a, roughness: 0.72 });
   const character = new THREE.Group();
   character.position.set(0, 0.66, 0.02);
   chair.add(character);
 
-  // Seated thighs, calves & two-tone minimalist sneakers (keep right foot ref for idle music beat tap!)
+  // Seated thighs (with cargo pockets), calves & retro streetwear sneakers (keep right foot ref for idle beat tap!)
   let rightFootGroup = null;
   for (const sx of [-0.12, 0.12]) {
     const thigh = new THREE.Mesh(new THREE.CapsuleGeometry(0.072, 0.24, 6, 12), pantsMat);
@@ -1159,6 +1159,10 @@ export function createPureWorld({ onZoneChange, onSelectProject, onSelectAchieve
     thigh.castShadow = true;
     character.add(thigh);
 
+    const cargoPocket = rBox(0.025, 0.075, 0.11, 0.008, new THREE.MeshStandardMaterial({ color: 0x1e222d, roughness: 0.8 }));
+    cargoPocket.position.set(sx + (sx < 0 ? -0.066 : 0.066), 0.055, -0.17);
+    character.add(cargoPocket);
+
     const calf = new THREE.Mesh(new THREE.CapsuleGeometry(0.06, 0.28, 6, 12), pantsMat);
     calf.position.set(sx, -0.18, -0.32);
     calf.castShadow = true;
@@ -1166,59 +1170,67 @@ export function createPureWorld({ onZoneChange, onSelectProject, onSelectAchieve
 
     const footPivot = new THREE.Group();
     footPivot.position.set(sx, -0.36, -0.32);
-    const shoe = rBox(0.12, 0.075, 0.2, 0.028, sneakerUpperMat);
-    shoe.position.set(0, 0.004, -0.05);
+    const shoe = rBox(0.122, 0.078, 0.205, 0.028, bomberSleeveMat);
+    shoe.position.set(0, 0.005, -0.05);
     footPivot.add(shoe);
-    const sole = rBox(0.125, 0.026, 0.21, 0.01, teeMat);
+    const shoeStripe = rBox(0.126, 0.022, 0.12, 0.006, orangeMat);
+    shoeStripe.position.set(0, 0.008, -0.035);
+    footPivot.add(shoeStripe);
+    const sole = rBox(0.126, 0.026, 0.212, 0.01, bomberBodyMat);
     sole.position.set(0, -0.038, -0.05);
     footPivot.add(sole);
-    const heelTab = rBox(0.07, 0.028, 0.022, 0.006, orangeMat);
-    heelTab.position.set(0, 0.022, 0.048);
-    footPivot.add(heelTab);
     character.add(footPivot);
     if (sx > 0) rightFootGroup = footPivot;
   }
 
-  // Torso (Sage-Olive Chore Overshirt layered over Crisp Ivory Crew-Neck Tee)
+  // Torso (Obsidian & Bone-Cream Varsity Bomber Jacket over Ivory Tee)
   const torsoGroup = new THREE.Group();
   torsoGroup.rotation.x = -0.12;
   character.add(torsoGroup);
 
-  const hoodie = new THREE.Mesh(new THREE.CapsuleGeometry(0.182, 0.26, 8, 16), jacketMat);
+  const hoodie = new THREE.Mesh(new THREE.CapsuleGeometry(0.184, 0.26, 8, 16), bomberBodyMat);
   hoodie.scale.set(1.08, 1, 0.78);
   hoodie.position.y = 0.28;
   hoodie.castShadow = true;
   hoodie.userData.waveChar = true;
   torsoGroup.add(hoodie);
 
-  // Visible Ivory Crew-Neck Tee Placket & Collar
-  const teeFront = rBox(0.11, 0.34, 0.04, 0.015, teeMat);
-  teeFront.position.set(0, 0.28, -0.13);
-  torsoGroup.add(teeFront);
+  // Ribbed Bomber Hem & Collar + Brushed-Silver Center Zipper
+  const hemBand = new THREE.Mesh(new THREE.CylinderGeometry(0.158, 0.148, 0.055, 20), orangeMat);
+  hemBand.scale.set(1.12, 1, 0.8);
+  hemBand.position.set(0, 0.11, 0);
+  torsoGroup.add(hemBand);
+  const zipLine = rBox(0.018, 0.34, 0.025, 0.004, titaniumMat);
+  zipLine.position.set(0, 0.29, -0.142);
+  torsoGroup.add(zipLine);
   const collar = new THREE.Mesh(new THREE.TorusGeometry(0.105, 0.03, 10, 24), teeMat);
   collar.rotation.x = Math.PI / 2;
   collar.position.set(0, 0.48, 0.01);
   torsoGroup.add(collar);
-  // Subtle Chest Pocket & Terracotta Stitch Accent
-  const chestPocket = rBox(0.078, 0.088, 0.02, 0.006, new THREE.MeshStandardMaterial({ color: 0x3e5147, roughness: 0.78 }));
-  chestPocket.position.set(-0.105, 0.34, -0.136);
-  torsoGroup.add(chestPocket);
-  const pocketTrim = rBox(0.074, 0.014, 0.022, 0.003, orangeMat);
-  pocketTrim.position.set(-0.105, 0.382, -0.138);
-  torsoGroup.add(pocketTrim);
+  // Minimalist Terracotta & Gold Varsity Chest Emblem
+  const chestBadge = rBox(0.052, 0.052, 0.02, 0.008, orangeMat);
+  chestBadge.position.set(-0.095, 0.35, -0.138);
+  torsoGroup.add(chestBadge);
+  const chestDot = rBox(0.024, 0.024, 0.022, 0.004, goldMat);
+  chestDot.position.set(-0.095, 0.35, -0.14);
+  torsoGroup.add(chestDot);
 
-  // Typing / Waving Arms (Chore Jacket Sleeves + Rolled Ivory Cuffs + Wristwatch)
+  // Typing / Waving Arms (Contrast Bone-Cream Bomber Sleeves + Dark Ribbed Cuffs + Wristwatch)
   const leftArm = new THREE.Group();
   leftArm.position.set(-0.22, 0.42, -0.02);
   torsoGroup.add(leftArm);
-  const lUpper = new THREE.Mesh(new THREE.CapsuleGeometry(0.055, 0.22, 6, 12), jacketMat);
+  const lUpper = new THREE.Mesh(new THREE.CapsuleGeometry(0.056, 0.22, 6, 12), bomberSleeveMat);
   lUpper.rotation.x = 0.95;
   lUpper.position.set(0, -0.09, -0.1);
   lUpper.castShadow = true;
   leftArm.add(lUpper);
-  const lWatch = new THREE.Mesh(new THREE.CylinderGeometry(0.048, 0.048, 0.028, 16), titaniumMat);
+  const lCuff = new THREE.Mesh(new THREE.CylinderGeometry(0.052, 0.052, 0.036, 16), bomberBodyMat);
+  lCuff.rotation.x = 0.95;
+  lCuff.position.set(0.022, -0.135, -0.19);
+  leftArm.add(lCuff);
+  const lWatch = new THREE.Mesh(new THREE.CylinderGeometry(0.048, 0.048, 0.022, 16), goldMat);
   lWatch.rotation.x = 0.95;
-  lWatch.position.set(0.028, -0.145, -0.21);
+  lWatch.position.set(0.03, -0.148, -0.22);
   leftArm.add(lWatch);
   const lHand = new THREE.Mesh(new THREE.SphereGeometry(0.05, 12, 12), skinMat);
   lHand.position.set(0.04, -0.16, -0.26);
@@ -1227,11 +1239,15 @@ export function createPureWorld({ onZoneChange, onSelectProject, onSelectAchieve
   const rightArm = new THREE.Group();
   rightArm.position.set(0.22, 0.42, -0.02);
   torsoGroup.add(rightArm);
-  const rUpper = new THREE.Mesh(new THREE.CapsuleGeometry(0.055, 0.22, 6, 12), jacketMat);
+  const rUpper = new THREE.Mesh(new THREE.CapsuleGeometry(0.056, 0.22, 6, 12), bomberSleeveMat);
   rUpper.rotation.x = 0.95;
   rUpper.position.set(0, -0.09, -0.1);
   rUpper.castShadow = true;
   rightArm.add(rUpper);
+  const rCuff = new THREE.Mesh(new THREE.CylinderGeometry(0.052, 0.052, 0.036, 16), bomberBodyMat);
+  rCuff.rotation.x = 0.95;
+  rCuff.position.set(-0.022, -0.135, -0.19);
+  rightArm.add(rCuff);
   const rHand = new THREE.Mesh(new THREE.SphereGeometry(0.05, 12, 12), skinMat);
   rHand.position.set(-0.04, -0.16, -0.26);
   rightArm.add(rHand);
