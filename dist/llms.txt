@@ -1,0 +1,43 @@
+# Zaw Lwin Htoo — Developer Portfolio
+
+> Interactive 3D architectural villa portfolio for Zaw Lwin Htoo, an AI-native software engineer based in Yangon, Myanmar.
+
+- **Portfolio URL:** https://zawlwinhtoo.github.io/my-portfolio/
+- **GitHub:** https://github.com/ZawLwinHtoo
+- **LinkedIn:** https://www.linkedin.com/in/zaw-lwin-htoo-713865250
+- **Location:** Yangon, Myanmar (`Asia/Yangon`, GMT+6:30)
+- **Languages:** Burmese, English
+- **Availability:** Open to software engineering, backend/API, and AI systems collaborations
+- **Emails:** Atsuyukitetsuo71@gmail.com | zawlwinhtoo5@icloud.com
+
+## About & Education
+
+Zaw Lwin Htoo is an AI-native product and backend engineer focused on building practical software—connecting data, APIs, and distributed systems to usable interfaces.
+
+- **Software Engineering (Fifth Year):** University of Information Technology, Myanmar
+- **Business — Liberal Arts Program (Fourth Year):** Myanmar Institute of Theology, Myanmar
+
+## Honors & Achievements
+
+- **ASEAN Data Science Explorers (DSE) 2026:** Myanmar National 1st Place & Regional Finalist
+- **NASA Space Apps Challenge 2026:** Participant
+- **Digit7 Jam 2026:** Participant
+- **AI Ocean Buildathon 2026:** Participant
+- **EF SET English Certificate:** C1 Advanced
+
+## Featured Projects
+
+- **LannPya AI** (`Python`, FastAPI): Delivery middleware for Myanmar merchants and couriers: order parsing, dispatcher review, buyer confirmation, and rider queues. https://github.com/ZawLwinHtoo/lannpya-ai
+- **Conveyor Edge AI** (`Python`, YOLO, OpenCV, Streamlit): Camera-based conveyor defect detection with YOLO, socket alerts, and a Streamlit monitoring dashboard. https://github.com/ZawLwinHtoo/conveyor_edge_ai
+- **CollabDraw** (`JavaScript`, WebSockets, Redis Pub/Sub, FastAPI): Shared whiteboard and Draw & Guess game using WebSockets, Redis Pub/Sub, and two FastAPI nodes. https://github.com/ZawLwinHtoo/colladraw
+- **Rescura Sync** (`Python`, FastAPI, HTML/CSS/JS): Disaster dispatch project combining disaster alerts, relief-supply estimates, logistics planning, and reports. https://github.com/ZawLwinHtoo/rescura-sync
+- **Release Management** (`JavaScript`, GitHub Actions, semantic-release, Vitest): Automated tests, semantic versioning, changelog generation, and GitHub releases. https://github.com/ZawLwinHtoo/sce-release-management
+- **Menu Maker** (`CSS` / Web): Menu creation and management application. https://github.com/ZawLwinHtoo/menu-maker
+- **Distributed Whiteboard** (`JavaScript`): Public repository on GitHub. https://github.com/ZawLwinHtoo/distributed-whiteboard
+- **Parking Management** (`JavaScript`): Public repository on GitHub. https://github.com/ZawLwinHtoo/parking-management-system
+
+## Core Technical Stack
+
+- **Backend & Distributed Systems:** Python, FastAPI, WebSockets, Redis Pub/Sub, REST APIs
+- **AI & Computer Vision:** YOLO, OpenCV, Streamlit, Applied ML & Data Storytelling
+- **Frontend & Tooling:** JavaScript, Three.js / WebGL, HTML5, CSS3, GitHub Actions, semantic-release, Vitest, C/C++
