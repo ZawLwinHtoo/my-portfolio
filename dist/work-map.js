@@ -11,6 +11,7 @@ import { createPureWorld } from './pure-world.js?v=83';
     '<a href="#studio" class="pure-brand" data-go-zone="0" aria-label="Zaw Lwin Htoo — Studio"><span class="pure-brand-dot" aria-hidden="true"></span>ZLH</a>' +
     '<div class="pure-top-right">' +
     '<span class="pure-hint-pill">Drag to orbit · Scroll or 1–5 to navigate</span>' +
+    '<button type="button" class="pure-day-pill" data-toggle-2d title="Switch to classic 2D portfolio">2D</button>' +
     '<button type="button" class="pure-day-pill" data-toggle-night aria-pressed="false" title="Switch Day / Night sky">☀ Day</button>' +
     '<button type="button" class="pure-house-pill" data-toggle-house aria-pressed="false">Architectural Overview</button>' +
     '<button type="button" class="pure-cta-pill" data-open-contact>Contact ↗</button>' +
@@ -444,8 +445,19 @@ import { createPureWorld } from './pure-world.js?v=83';
     }
   }
 
-  world = createPureWorld({
-    onZoneChange: handleZoneChange,
+  // Bulletproof boot failsafe: remove boot class after 2.5s OR on WebGL error
+  let bootRemoved = false;
+  const removeBootClass = () => {
+    if (bootRemoved) return;
+    bootRemoved = true;
+    document.documentElement.classList.remove('pure-3d-boot');
+    console.log('[3D Boot] Failsafe triggered or scene ready');
+  };
+  setTimeout(removeBootClass, 2500);
+
+  try {
+    world = createPureWorld({
+      onZoneChange: handleZoneChange,
     onHoverRoom: (zone) => {
       if (!world?.isHouseMode()) return;
       zoneCaption.innerHTML = zone
@@ -523,17 +535,83 @@ import { createPureWorld } from './pure-world.js?v=83';
 
   searchInput.addEventListener('input', () => {
     page = 0;
-    renderProjects();
+    const return3dBtn = document.createElement('button');
+  return3dBtn.type = 'button';
+  return3dBtn.className = 'pure-3d-return-pill';
+  return3dBtn.textContent = '3D View ↗';
+  return3dBtn.hidden = true;
+  document.body.append(return3dBtn);
+
+  function set2DMode(enabled) {
+    const is2d = Boolean(enabled);
+    document.documentElement.classList.remove('pure-3d-boot');
+    document.body.classList.toggle('pure-3d', !is2d);
+    document.body.classList.toggle('is-2d-mode', is2d);
+    ui.hidden = is2d;
+    const canvasHost = document.querySelector('.pure-canvas-host');
+    if (canvasHost) canvasHost.hidden = is2d;
+    return3dBtn.hidden = !is2d;
+    if (is2d) window.scrollTo({ top: 0, behavior: 'instant' });
+  }
+
+  ui.querySelector('[data-toggle-2d]')?.addEventListener('click', () => set2DMode(true));
+  return3dBtn.addEventListener('click', () => set2DMode(false));
+
+  renderProjects();
   });
   prevBtn.addEventListener('click', () => {
     if (page > 0) {
       page--;
-      renderProjects();
+      const return3dBtn = document.createElement('button');
+  return3dBtn.type = 'button';
+  return3dBtn.className = 'pure-3d-return-pill';
+  return3dBtn.textContent = '3D View ↗';
+  return3dBtn.hidden = true;
+  document.body.append(return3dBtn);
+
+  function set2DMode(enabled) {
+    const is2d = Boolean(enabled);
+    document.documentElement.classList.remove('pure-3d-boot');
+    document.body.classList.toggle('pure-3d', !is2d);
+    document.body.classList.toggle('is-2d-mode', is2d);
+    ui.hidden = is2d;
+    const canvasHost = document.querySelector('.pure-canvas-host');
+    if (canvasHost) canvasHost.hidden = is2d;
+    return3dBtn.hidden = !is2d;
+    if (is2d) window.scrollTo({ top: 0, behavior: 'instant' });
+  }
+
+  ui.querySelector('[data-toggle-2d]')?.addEventListener('click', () => set2DMode(true));
+  return3dBtn.addEventListener('click', () => set2DMode(false));
+
+  renderProjects();
     }
   });
   nextBtn.addEventListener('click', () => {
     page++;
-    renderProjects();
+    const return3dBtn = document.createElement('button');
+  return3dBtn.type = 'button';
+  return3dBtn.className = 'pure-3d-return-pill';
+  return3dBtn.textContent = '3D View ↗';
+  return3dBtn.hidden = true;
+  document.body.append(return3dBtn);
+
+  function set2DMode(enabled) {
+    const is2d = Boolean(enabled);
+    document.documentElement.classList.remove('pure-3d-boot');
+    document.body.classList.toggle('pure-3d', !is2d);
+    document.body.classList.toggle('is-2d-mode', is2d);
+    ui.hidden = is2d;
+    const canvasHost = document.querySelector('.pure-canvas-host');
+    if (canvasHost) canvasHost.hidden = is2d;
+    return3dBtn.hidden = !is2d;
+    if (is2d) window.scrollTo({ top: 0, behavior: 'instant' });
+  }
+
+  ui.querySelector('[data-toggle-2d]')?.addEventListener('click', () => set2DMode(true));
+  return3dBtn.addEventListener('click', () => set2DMode(false));
+
+  renderProjects();
   });
 
   zoneBtns.forEach((b) =>
@@ -611,7 +689,29 @@ import { createPureWorld } from './pure-world.js?v=83';
   window.addEventListener('portfolio:repositories', (e) => {
     if (Array.isArray(e.detail)) {
       items = curateRepositories(e.detail);
-      renderProjects();
+      const return3dBtn = document.createElement('button');
+  return3dBtn.type = 'button';
+  return3dBtn.className = 'pure-3d-return-pill';
+  return3dBtn.textContent = '3D View ↗';
+  return3dBtn.hidden = true;
+  document.body.append(return3dBtn);
+
+  function set2DMode(enabled) {
+    const is2d = Boolean(enabled);
+    document.documentElement.classList.remove('pure-3d-boot');
+    document.body.classList.toggle('pure-3d', !is2d);
+    document.body.classList.toggle('is-2d-mode', is2d);
+    ui.hidden = is2d;
+    const canvasHost = document.querySelector('.pure-canvas-host');
+    if (canvasHost) canvasHost.hidden = is2d;
+    return3dBtn.hidden = !is2d;
+    if (is2d) window.scrollTo({ top: 0, behavior: 'instant' });
+  }
+
+  ui.querySelector('[data-toggle-2d]')?.addEventListener('click', () => set2DMode(true));
+  return3dBtn.addEventListener('click', () => set2DMode(false));
+
+  renderProjects();
     }
   });
   window.addEventListener('portfolio:profile', (e) => {
@@ -621,10 +721,41 @@ import { createPureWorld } from './pure-world.js?v=83';
     }
   });
 
+  const return3dBtn = document.createElement('button');
+  return3dBtn.type = 'button';
+  return3dBtn.className = 'pure-3d-return-pill';
+  return3dBtn.textContent = '3D View ↗';
+  return3dBtn.hidden = true;
+  document.body.append(return3dBtn);
+
+  function set2DMode(enabled) {
+    const is2d = Boolean(enabled);
+    document.documentElement.classList.remove('pure-3d-boot');
+    document.body.classList.toggle('pure-3d', !is2d);
+    document.body.classList.toggle('is-2d-mode', is2d);
+    ui.hidden = is2d;
+    const canvasHost = document.querySelector('.pure-canvas-host');
+    if (canvasHost) canvasHost.hidden = is2d;
+    return3dBtn.hidden = !is2d;
+    if (is2d) window.scrollTo({ top: 0, behavior: 'instant' });
+  }
+
+  ui.querySelector('[data-toggle-2d]')?.addEventListener('click', () => set2DMode(true));
+  return3dBtn.addEventListener('click', () => set2DMode(false));
+
   renderProjects();
   if (profile) world.updateProfileData(profile);
   window.addEventListener('resize', () => {
     const activeBtn = ui.querySelector('.pure-dock [aria-current="true"]');
     activeBtn?.scrollIntoView({ inline: 'center', block: 'nearest' });
   });
+
+  // Success: remove boot class (if not already removed by failsafe)
+  removeBootClass();
+  } catch (err) {
+    console.error('[3D Boot] WebGL initialization failed:', err);
+    removeBootClass();
+    // Fallback: show 2D content gracefully
+    document.body.classList.add('pure-3d-fallback');
+  }
 })();

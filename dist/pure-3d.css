@@ -1120,3 +1120,29 @@ body.is-minimized-house .pure-zone-caption {
     padding: 10px 12px;
   }
 }
+
+body.is-2d-mode .pure-ui,
+body.is-2d-mode .pure-canvas-host {
+  display: none !important;
+}
+
+.pure-3d-return-pill {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 999;
+  padding: 10px 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: #151822;
+  color: #fff;
+  font: 600 13px/1 'Plus Jakarta Sans', sans-serif;
+  cursor: pointer;
+  box-shadow: 0 12px 30px rgba(15, 18, 28, 0.25);
+  transition: background-color 0.18s ease, transform 0.18s ease;
+}
+
+.pure-3d-return-pill:hover {
+  background: #f05a28;
+  transform: translateY(-1px);
+}
