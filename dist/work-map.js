@@ -554,7 +554,9 @@ import { createPureWorld } from './pure-world.js?v=83';
     if (is2d) window.scrollTo({ top: 0, behavior: 'instant' });
   }
 
-  ui.querySelector('[data-toggle-2d]')?.addEventListener('click', () => set2DMode(true));
+  ui.querySelector('[data-toggle-2d]')?.addEventListener('click', () => {
+    window.location.href = './2d.html';
+  });
   return3dBtn.addEventListener('click', () => set2DMode(false));
 
   renderProjects();
@@ -581,7 +583,9 @@ import { createPureWorld } from './pure-world.js?v=83';
     if (is2d) window.scrollTo({ top: 0, behavior: 'instant' });
   }
 
-  ui.querySelector('[data-toggle-2d]')?.addEventListener('click', () => set2DMode(true));
+  ui.querySelector('[data-toggle-2d]')?.addEventListener('click', () => {
+    window.location.href = './2d.html';
+  });
   return3dBtn.addEventListener('click', () => set2DMode(false));
 
   renderProjects();
@@ -608,7 +612,9 @@ import { createPureWorld } from './pure-world.js?v=83';
     if (is2d) window.scrollTo({ top: 0, behavior: 'instant' });
   }
 
-  ui.querySelector('[data-toggle-2d]')?.addEventListener('click', () => set2DMode(true));
+  ui.querySelector('[data-toggle-2d]')?.addEventListener('click', () => {
+    window.location.href = './2d.html';
+  });
   return3dBtn.addEventListener('click', () => set2DMode(false));
 
   renderProjects();
@@ -708,7 +714,9 @@ import { createPureWorld } from './pure-world.js?v=83';
     if (is2d) window.scrollTo({ top: 0, behavior: 'instant' });
   }
 
-  ui.querySelector('[data-toggle-2d]')?.addEventListener('click', () => set2DMode(true));
+  ui.querySelector('[data-toggle-2d]')?.addEventListener('click', () => {
+    window.location.href = './2d.html';
+  });
   return3dBtn.addEventListener('click', () => set2DMode(false));
 
   renderProjects();
@@ -740,7 +748,9 @@ import { createPureWorld } from './pure-world.js?v=83';
     if (is2d) window.scrollTo({ top: 0, behavior: 'instant' });
   }
 
-  ui.querySelector('[data-toggle-2d]')?.addEventListener('click', () => set2DMode(true));
+  ui.querySelector('[data-toggle-2d]')?.addEventListener('click', () => {
+    window.location.href = './2d.html';
+  });
   return3dBtn.addEventListener('click', () => set2DMode(false));
 
   renderProjects();
