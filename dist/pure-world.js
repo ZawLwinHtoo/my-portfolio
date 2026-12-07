@@ -4619,6 +4619,11 @@ export function createPureWorld({ onZoneChange, onSelectProject, onSelectAchieve
 
   resize();
   document.body.classList.add('pure-3d');
+  // Note: boot class removal now handled by work-map.js failsafe
+  // This allows work-map to coordinate timing and fallback behavior
+  if (document.documentElement.classList.contains('pure-3d-boot')) {
+    document.documentElement.classList.remove('pure-3d-boot');
+  }
   raf = requestAnimationFrame(draw);
 
   return {

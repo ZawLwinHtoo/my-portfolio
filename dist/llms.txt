@@ -8,7 +8,7 @@
 - **Location:** Yangon, Myanmar (`Asia/Yangon`, GMT+6:30)
 - **Languages:** Burmese, English
 - **Availability:** Open to software engineering, backend/API, and AI systems collaborations
-- **Emails:** Atsuyukitetsuo71@gmail.com | zawlwinhtoo5@icloud.com
+- **Emails:** zawlwinhtoo5@icloud.com
 
 ## About & Education
 
